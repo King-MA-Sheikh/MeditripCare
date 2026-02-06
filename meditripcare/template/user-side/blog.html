@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Blogs</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="{% static 'user-side/blog.css' %}">
+
+</head>
+<body>
+
+    {% include 'user-side/header.html' %}
+
+ <!-- SERVICES HERO SECTION -->
+  <section class="services-hero">
+    <div class="services-center">
+
+      <h1>Blog</h1>
+
+      <div class="breadcrumb">
+        <a href="#">Home</a>
+        <span class="arrow">»</span>
+        <span class="active">blog</span>
+      </div>
+       </div>
+</section>
+
+<section class="blog-section">
+  <div class="container">
+
+    <!-- LEFT CONTENT -->
+    <div class="content">
+
+      <div class="blog-card">
+        <img src="https://via.placeholder.com/600x300" alt="Post Image">
+
+        <div class="blog-meta">
+          <span class="tag">Test</span>
+          <span class="date">Jan 15, 2026</span>
+        </div>
+
+        <h2 class="title">Test</h2>
+
+        <p class="desc">
+          Adjusted the slug columns to 191 chars to avoid
+          the #1071 key length error on older
+          MySQL/utf8mb4.
+        </p>
+
+        <a href="#" class="read-more">Read More →</a>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar">
+
+      <!-- SEARCH -->
+      <div class="widget">
+        <h3>Search</h3>
+        <div class="search-box">
+          <input type="text" placeholder="Search posts">
+          <span class="icon">🔍</span>
+        </div>
+      </div>
+
+      <!-- CATEGORIES -->
+      <div class="widget">
+        <h3>Categories</h3>
+        <ul class="category-list">
+          <li>Medical <span>→</span></li>
+          <li>Test <span>→</span></li>
+        </ul>
+      </div>
+
+      <!-- RECENT POSTS -->
+      <div class="widget">
+        <h3>Recent Posts</h3>
+
+        <div class="recent-post">
+          <img src="upload_6968824ec25d57.68287728.webp" alt="">
+          <div>
+            <span class="date-pill">Jan 15, 2026</span>
+            <p>Test</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CALL BOX -->
+      <div class="call-box">
+        <h3>Need Help? Call Us</h3>
+        <div class="call-btn">
+          ☎ +91-72-045-38625
+        </div>
+      </div>
+
+    </aside>
+
+  </div>
+</section>
+
+    {% include 'user-side/footer.html' %}
+
+    <script src="{% static 'user-side/blog.js' %}"></script>
+</body>
+</html>

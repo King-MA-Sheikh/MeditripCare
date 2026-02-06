@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Management | Admin Panel</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="{% static 'admin-side/doctor-admin.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Add CSRF token for AJAX requests */
+        .csrf-token {
+            display: none;
+        }
+
+        /* Custom Scrollbar Styles (from footer.html) */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            border: 2px solid #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #1a2530 0%, #2c3e50 100%);
+        }
+
+        /* For Firefox */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #2c3e50 #f1f1f1;
+        }
+
+        /* Custom scrollbar for admin content */
+        .main-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .main-content::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .main-content::-webkit-scrollbar-thumb {
+            background: rgba(0, 50, 73, 0.5);
+        }
+
+        .main-content::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 50, 73, 0.7);
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Loading Screen Styles (from header.html) */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-container {
+            text-align: center;
+            color: white;
+            max-width: 500px;
+            padding: 2rem;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .meditrip-logo {
+            margin-bottom: 2.5rem;
+        }
+
+        .logo-circle {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        .logo-circle i {
+            font-size: 3rem;
+            color: white;
+        }
+
+        .logo-text {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .logo-subtext {
+            font-size: 1.125rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+        }
+
+        .loader-wrapper {
+            margin: 2rem 0;
+        }
+
+        .loader {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .loader-bar {
+            width: 0.75rem;
+            height: 2.5rem;
+            background: white;
+            animation: loaderAnimation 1.2s ease-in-out infinite;
+            border-radius: 4px;
+        }
+
+        .loader-bar:nth-child(1) { animation-delay: 0s; }
+        .loader-bar:nth-child(2) { animation-delay: 0.2s; }
+        .loader-bar:nth-child(3) { animation-delay: 0.4s; }
+        .loader-bar:nth-child(4) { animation-delay: 0.6s; }
+
+        .loading-text {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        /* Admin Loading Overlay */
+        .admin-loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+            transition: opacity 0.3s ease;
+            display: none;
+        }
+
+        .admin-loading-overlay.active {
+            display: flex;
+        }
+
+        .admin-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4361ee;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.1);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 1.25rem rgba(255, 255, 255, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+            }
+        }
+
+        @keyframes loaderAnimation {
+            0%, 40%, 100% {
+                transform: scaleY(0.4);
+            }
+            20% {
+                transform: scaleY(1);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(1.875rem);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Scroll to Top Button */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 48px;
+            height: 48px;
+            background: #4361ee;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+
+        .scroll-top:hover {
+            background: #3a56d4;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.4);
+        }
+
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Notification Styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        /* Additional scrollbar styles for specific elements */
+        .doctors-grid-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .language-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .language-list-container::-webkit-scrollbar-track {
+            background: var(--border-color);
+        }
+
+        .language-list-container::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+        }
+
+        /* Prevent horizontal scroll on body */
+        body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+
+    <!-- Loading Screen (from header.html) -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader-container">
+            <div class="meditrip-logo">
+                <div class="logo-circle">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <h1 class="logo-text">Doctor Management</h1>
+                <p class="logo-subtext">Loading Admin Panel...</p>
+            </div>
+            
+            <div class="loader-wrapper">
+                <div class="loader">
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                </div>
+                <div class="loading-text">Preparing your dashboard...</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="admin-container" id="doctorAdminApp" 
+         data-contact-url="{% url 'contact' %}" 
+         data-hospitals-url="{% url 'hospital' %}"
+         data-api-url="/api/doctors/admin/">
+        
+        <!-- CSRF Token for AJAX -->
+        {% csrf_token %}
+        <input type="hidden" id="csrfToken" value="{{ csrf_token }}">
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div class="header-content">
+                    <h1><i class="fas fa-user-md header-icon"></i> Doctor Management</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary btn-with-icon" onclick="showAddDoctorForm()">
+                        <i class="fas fa-plus-circle"></i> Add New Doctor
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-md"></i>
+                        </div>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalDoctors">0</h3>
+                        <p>Total Doctors</p>
+                        <span class="stat-change"><i class="fas fa-arrow-up"></i> <span id="monthChangeTotal">0</span>% this month</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="activeDoctors">0</h3>
+                        <p>Active Doctors</p>
+                        <span class="stat-change"><i class="fas fa-arrow-up"></i> <span id="monthChangeActive">0</span>% this month</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="featuredDoctors">0</h3>
+                        <p>Featured Doctors</p>
+                        <span class="stat-change"><i class="fas fa-arrow-up"></i> <span id="monthChangeFeatured">0</span>% this month</span>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon-wrapper">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-plus"></i>
+                        </div>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="newThisMonth">0</h3>
+                        <p>New This Month</p>
+                        <span class="stat-change"><i class="fas fa-arrow-up"></i> <span id="monthChangeNew">0</span>% from last</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-buttons">
+                    <button class="btn btn-secondary btn-with-icon" onclick="importDoctors()">
+                        <i class="fas fa-file-import"></i> Import Doctors
+                    </button>
+                    <button class="btn btn-success btn-with-icon" onclick="exportDoctors()">
+                        <i class="fas fa-file-export"></i> Export Doctors
+                    </button>
+                    <button class="btn btn-outline btn-with-icon" onclick="refreshDoctors()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <button class="btn btn-danger btn-with-icon" onclick="bulkDelete()" id="bulkDeleteBtn" style="display: none;">
+                        <i class="fas fa-trash"></i> Delete Selected
+                    </button>
+                </div>
+                
+                <div class="view-toggle">
+                    <button class="view-btn active" onclick="setGridView()">
+                        <i class="fas fa-th-large"></i> Grid
+                    </button>
+                    <button class="view-btn" onclick="setListView()">
+                        <i class="fas fa-list"></i> List
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Add/Edit Doctor Form -->
+            <div class="doctor-form-container" id="doctorFormContainer" style="display: none;">
+                <div class="form-header">
+                    <div class="form-title">
+                        <h2><i class="fas fa-user-plus"></i> <span id="formTitle">Add New Doctor</span></h2>
+                        <p id="formSubtitle">Fill in the details below to add a new doctor to the system</p>
+                    </div>
+                    <div class="form-header-actions">
+                        <button class="btn btn-sm btn-outline-light" onclick="saveAsDraft()">
+                            <i class="fas fa-save"></i> Save Draft
+                        </button>
+                        <button class="btn-close" onclick="hideDoctorForm()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <form id="doctorForm" class="doctor-form">
+                    <input type="hidden" id="doctorId" name="doctor_id" value="">
+                    <input type="hidden" id="doctorDbId" name="doctor_id" value="">
+                    
+                    <!-- Form Tabs -->
+                    <div class="form-tabs">
+                        <button type="button" class="form-tab active" data-tab="basic">Basic Info</button>
+                        <button type="button" class="form-tab" data-tab="professional">Professional Details</button>
+                        <button type="button" class="form-tab" data-tab="media">Media & Settings</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <!-- Basic Info Tab -->
+                        <div class="tab-pane active" id="basic-tab">
+                            <div class="form-section">
+                                <h3><i class="fas fa-id-card"></i> Personal Information</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="name"><i class="fas fa-user"></i> Full Name *</label>
+                                        <input type="text" id="name" name="name" required placeholder="Dr. John Doe">
+                                        <small class="form-help">Enter the doctor's full name with title</small>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="title"><i class="fas fa-briefcase"></i> Professional Title</label>
+                                        <input type="text" id="title" name="title" placeholder="Senior Consultant, Cardiology">
+                                        <small class="form-help">Doctor's designation and specialization</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Professional Details Tab -->
+                        <div class="tab-pane" id="professional-tab">
+                            <div class="form-section">
+                                <h3><i class="fas fa-graduation-cap"></i> Professional Information</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="specialization"><i class="fas fa-stethoscope"></i> Specialization *</label>
+                                        <select id="specialization" name="specialization" required>
+                                            <option value="">Select Specialization</option>
+                                            <option value="Cardiology">Cardiology</option>
+                                            <option value="Neurology">Neurology</option>
+                                            <option value="Orthopedics">Orthopedics</option>
+                                            <option value="Pediatrics">Pediatrics</option>
+                                            <option value="Dermatology">Dermatology</option>
+                                            <option value="Oncology">Oncology</option>
+                                            <option value="Gynecology">Gynecology</option>
+                                            <option value="General Surgery">General Surgery</option>
+                                            <option value="ENT">ENT</option>
+                                            <option value="Ophthalmology">Ophthalmology</option>
+                                            <option value="Dentistry">Dentistry</option>
+                                            <option value="Psychiatry">Psychiatry</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="hospital"><i class="fas fa-hospital"></i> Hospital/Affiliation</label>
+                                        <input type="text" id="hospital" name="hospital" placeholder="Apollo Hospital, Delhi">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="experience"><i class="fas fa-history"></i> Experience (Years) *</label>
+                                        <div class="input-with-unit">
+                                            <input type="number" id="experience" name="experience" min="0" max="60" required placeholder="15">
+                                            <span class="input-unit">years</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label for="qualification"><i class="fas fa-certificate"></i> Qualification *</label>
+                                        <input type="text" id="qualification" name="qualification" required placeholder="MBBS, MD, DM Cardiology">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="description"><i class="fas fa-file-alt"></i> Professional Description *</label>
+                                    <textarea id="description" name="description" rows="4" required 
+                                              placeholder="Brief about doctor's expertise, achievements, and areas of specialization..."></textarea>
+                                    <div class="char-count-wrapper">
+                                        <small class="char-count">Characters: <span id="descCharCount">0</span>/500</small>
+                                        <small class="char-count-status" id="descStatus">Too Short</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label><i class="fas fa-tags"></i> Specializations & Tags</label>
+                                    <div class="tags-container">
+                                        <div class="tag-input-wrapper">
+                                            <input type="text" id="tagInput" placeholder="Add a tag (e.g., 'Cardiac Surgery')" onkeypress="handleTagKeypress(event)">
+                                            <button type="button" class="btn-tag-add" onclick="addTag()">
+                                                <i class="fas fa-plus"></i> Add
+                                            </button>
+                                        </div>
+                                        <div class="tags-list" id="tagsList">
+                                            <div class="tags-placeholder">
+                                                <i class="fas fa-tags"></i>
+                                                <p>No tags added yet. Add tags to help categorize this doctor.</p>
+                                            </div>
+                                        </div>
+                                        <input type="hidden" id="tags" name="tags" value="">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Media & Settings Tab -->
+                        <div class="tab-pane" id="media-tab">
+                            <div class="form-section">
+                                <h3><i class="fas fa-image"></i> Profile Media</h3>
+                                <div class="form-group">
+                                    <label for="image"><i class="fas fa-camera"></i> Profile Image</label>
+                                    <div class="image-upload-container">
+                                        <div class="image-preview" id="imagePreview" onclick="document.getElementById('image').click()">
+                                            <img id="previewImage" src="" alt="Preview">
+                                            <div class="image-placeholder" id="imagePlaceholder">
+                                                <i class="fas fa-user-md"></i>
+                                                <p>Click to upload or drag & drop</p>
+                                                <small>SVG, PNG, JPG or GIF (max. 5MB)</small>
+                                            </div>
+                                            <div class="image-overlay">
+                                                <button type="button" class="btn-change-image" onclick="document.getElementById('image').click()">
+                                                    <i class="fas fa-camera"></i> Change Image
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="upload-options">
+                                            <input type="file" id="image" name="image" accept="image/*" onchange="previewImage(event)">
+                                            <div class="upload-buttons">
+                                                <label for="image" class="btn btn-secondary btn-with-icon">
+                                                    <i class="fas fa-upload"></i> Upload Image
+                                                </label>
+                                                <button type="button" class="btn btn-outline btn-with-icon" onclick="useDefaultImage()">
+                                                    <i class="fas fa-user"></i> Use Default
+                                                </button>
+                                            </div>
+                                            <div class="url-input-wrapper">
+                                                <label for="imageUrl"><i class="fas fa-link"></i> Or enter image URL</label>
+                                                <input type="text" id="imageUrl" name="image_url" placeholder="https://example.com/doctor-image.jpg">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="slug"><i class="fas fa-link"></i> URL Slug</label>
+                                    <div class="slug-input">
+                                        <span class="slug-prefix">yourwebsite.com/doctor/</span>
+                                        <input type="text" id="slug" name="slug" placeholder="dr-john-doe">
+                                        <button type="button" class="btn-slug" onclick="generateSlug()">
+                                            <i class="fas fa-magic"></i> Generate
+                                        </button>
+                                    </div>
+                                    <small class="slug-preview">Preview URL: <strong id="slugPreview">yourwebsite.com/doctor/dr-john-doe</strong></small>
+                                </div>
+                            </div>
+                            
+                            <div class="form-section">
+                                <h3><i class="fas fa-cogs"></i> Settings & Status</h3>
+                                <div class="settings-grid">
+                                    <div class="setting-card">
+                                        <div class="setting-content">
+                                            <i class="fas fa-star setting-icon featured"></i>
+                                            <div>
+                                                <h4>Featured Doctor</h4>
+                                                <p>Display this doctor in featured sections</p>
+                                            </div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="is_featured" name="is_featured">
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="setting-card">
+                                        <div class="setting-content">
+                                            <i class="fas fa-check-circle setting-icon verified"></i>
+                                            <div>
+                                                <h4>Verified Status</h4>
+                                                <p>Mark doctor as verified for trust</p>
+                                            </div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="is_verified" name="is_verified" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="setting-card">
+                                        <div class="setting-content">
+                                            <i class="fas fa-toggle-on setting-icon active"></i>
+                                            <div>
+                                                <h4>Active Status</h4>
+                                                <p>Set doctor profile as active/inactive</p>
+                                            </div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="is_active" name="is_active" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="setting-card">
+                                        <div class="setting-content">
+                                            <i class="fas fa-calendar-check setting-icon appointment"></i>
+                                            <div>
+                                                <h4>Accept Appointments</h4>
+                                                <p>Allow patients to book appointments</p>
+                                            </div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="accepts_appointments" name="accepts_appointments" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="setting-card">
+                                        <div class="setting-content">
+                                            <i class="fas fa-toggle-on setting-icon available"></i>
+                                            <div>
+                                                <h4>Available Status</h4>
+                                                <p>Doctor is available for consultation</p>
+                                            </div>
+                                        </div>
+                                        <label class="switch">
+                                            <input type="checkbox" id="is_available" name="is_available" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <div class="form-actions-left">
+                            <button type="button" class="btn btn-secondary btn-with-icon" onclick="hideDoctorForm()">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button type="button" class="btn btn-outline btn-with-icon" onclick="resetForm()">
+                                <i class="fas fa-redo"></i> Reset Form
+                            </button>
+                        </div>
+                        <div class="form-actions-right">
+                            <button type="button" class="btn btn-success btn-with-icon" id="previewBtn" style="display: none;" onclick="previewDoctorDetailPage()">
+                                <i class="fas fa-eye"></i> Preview Detail Page
+                            </button>
+                            <button type="submit" class="btn btn-primary btn-with-icon">
+                                <i class="fas fa-save"></i> Save Doctor
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Search and Filters -->
+            <div class="search-filters">
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search doctors by name, specialization, or hospital...">
+                        <button class="btn-search" onclick="searchDoctors()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                    <div class="filter-badges" id="filterBadges"></div>
+                </div>
+                
+                <div class="filters-row">
+                    <div class="filters-left">
+                        <select id="specializationFilter" class="filter-select">
+                            <option value="">All Specializations</option>
+                            <option value="Cardiology">Cardiology</option>
+                            <option value="Neurology">Neurology</option>
+                            <option value="Orthopedics">Orthopedics</option>
+                            <option value="Pediatrics">Pediatrics</option>
+                            <option value="Dermatology">Dermatology</option>
+                        </select>
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                        <select id="sortFilter" class="filter-select">
+                            <option value="newest">Newest First</option>
+                            <option value="oldest">Oldest First</option>
+                            <option value="name_asc">Name A-Z</option>
+                            <option value="name_desc">Name Z-A</option>
+                            <option value="experience">Experience</option>
+                        </select>
+                    </div>
+                    <div class="filters-right">
+                        <button class="btn btn-outline btn-with-icon" onclick="clearFilters()">
+                            <i class="fas fa-times"></i> Clear Filters
+                        </button>
+                        <button class="btn btn-secondary btn-with-icon" onclick="exportFiltered()">
+                            <i class="fas fa-download"></i> Export Filtered
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Doctors Grid Container -->
+            <div class="doctors-grid-container">
+                <div class="grid-header">
+                    <div class="grid-header-left">
+                        <h3><i class="fas fa-users"></i> All Doctors</h3>
+                        <div class="bulk-select">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="selectAll">
+                                <span class="checkmark"></span>
+                                Select All
+                            </label>
+                        </div>
+                    </div>
+                    <div class="grid-header-right">
+                        <div class="pagination-info">
+                            <span id="startCount">1</span>-<span id="endCount">20</span> of <span id="totalCount">0</span> doctors
+                        </div>
+                        <div class="per-page-selector">
+                            <span>Show:</span>
+                            <select id="perPageSelect" onchange="changePerPage(this.value)">
+                                <option value="20">20</option>
+                                <option value="40">40</option>
+                                <option value="60">60</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Doctors Grid (4 per row) -->
+                <div class="doctors-grid grid-view" id="doctorsGrid">
+                    <!-- Doctors will be loaded here dynamically -->
+                    <div class="loading-spinner">
+                        <div class="spinner">
+                            <i class="fas fa-spinner fa-spin"></i>
+                        </div>
+                        <p>Loading doctors...</p>
+                    </div>
+                </div>
+                
+                <!-- Empty State -->
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-state-icon">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h3>No doctors found</h3>
+                    <p>Try adjusting your search or add a new doctor to get started</p>
+                    <button class="btn btn-primary btn-with-icon" onclick="showAddDoctorForm()">
+                        <i class="fas fa-plus"></i> Add Your First Doctor
+                    </button>
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination-container">
+                    <div class="pagination" id="pagination">
+                        <!-- Pagination will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script src="{% static 'admin-side/doctor-admin.js' %}"></script>
+
+    <script>
+        // Loading Screen Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const loadingScreen = document.getElementById('loadingScreen');
+            const adminLoadingOverlay = document.getElementById('adminLoadingOverlay');
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            
+            // Simulate initial loading time (2-3 seconds)
+            setTimeout(function() {
+                // Hide loading screen
+                loadingScreen.classList.add('hidden');
+                
+                // Show main content with fade in
+                setTimeout(function() {
+                    loadingScreen.style.display = 'none';
+                    // Initialize doctors data after loading
+                    loadInitialData();
+                }, 500);
+            }, 2500); // 2.5 second loading time
+            
+            // Scroll to top functionality
+            if (scrollTopBtn) {
+                scrollTopBtn.addEventListener('click', function() {
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+                
+                // Show/hide scroll to top button
+                window.addEventListener('scroll', function() {
+                    if (window.scrollY > 300) {
+                        scrollTopBtn.classList.add('visible');
+                    } else {
+                        scrollTopBtn.classList.remove('visible');
+                    }
+                });
+            }
+            
+            // Prevent horizontal scrolling
+            document.documentElement.style.overflowX = 'hidden';
+            document.body.style.overflowX = 'hidden';
+        });
+    </script>
+</body>
+</html>

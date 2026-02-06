@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'user-side/contact.css' %}">
+</head>
+<body>
+    {% include 'user-side/header.html' %}
+
+    <!-- SERVICES HERO SECTION -->
+    <section class="services-hero">
+        <div class="services-center">
+            <h1>Contact Us</h1>
+            <div class="breadcrumb">
+                <a href="#">Home</a>
+                <span class="arrow">»</span>
+                <span class="active">Contact us</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-info">
+        <div class="contact-container">
+            <!-- EMAIL -->
+            <div class="info-card email">
+                <div class="icon-circle">
+                    ✉
+                </div>
+                <h4>Email Address</h4>
+                <p class="bold">info@indiamedtrip.com</p>
+            </div>
+
+            <!-- PHONE -->
+            <div class="info-card phone">
+                <div class="icon-circle">
+                    ☎
+                </div>
+                <h4>Phone Number</h4>
+                <p class="bold">+91-72-045-38625</p>
+            </div>
+
+            <!-- ADDRESS -->
+            <div class="info-card address">
+                <div class="icon-circle">
+                    📍
+                </div>
+                <h4>Office Address</h4>
+                <p>
+                    <b>
+                        Plot 540 sector 52 wazirabad<br>
+                        gurugram Haryana 1220003
+                    </b>
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="treatment">
+        <div class="treatment-container">
+            <!-- LEFT -->
+            <div class="left">
+                <span class="tag">
+                    <span class="dot"></span> Care Coordination
+                </span>
+                <h1>Plan Your Treatment With <br>Confidence</h1>
+                <p>
+                    Our team coordinates hospital selection, medical opinions,
+                    travel support, and follow-up care for international patients.
+                </p>
+                <div class="img-box">
+                    <img src="https://images.unsplash.com/photo-1580281657521-6f7c7d3b1f6c" alt="">
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="right">
+                <h2>Get FREE Evaluation</h2>
+                <form>
+                    <div class="row">
+                        <input type="text" placeholder="Patient Name">
+                        <input type="text" placeholder="Phone Number">
+                    </div>
+
+                    <input type="text" placeholder="Patient Age">
+
+                    <select>
+                        <option>Select Country</option>
+                        <option value="India">India</option>
+                        <option value="Afghanistan">Afghanistan</option>
+                        <option value="Australia">Australia</option>
+                        <option value="Bangladesh">Bangladesh</option>
+                        <option value="Brazil">Brazil</option>
+                        <option value="Canada">Canada</option>
+                        <option value="China">China</option>
+                        <option value="France">France</option>
+                        <option value="Germany">Germany</option>
+                        <option value="Indonesia">Indonesia</option>
+                        <option value="Italy">Italy</option>
+                        <option value="Japan">Japan</option>
+                        <option value="Malaysia">Malaysia</option>
+                        <option value="Nepal">Nepal</option>
+                        <option value="Netherlands">Netherlands</option>
+                        <option value="New Zealand">New Zealand</option>
+                        <option value="Pakistan">Pakistan</option>
+                        <option value="Philippines">Philippines</option>
+                        <option value="Russia">Russia</option>
+                        <option value="Saudi Arabia">Saudi Arabia</option>
+                        <option value="Singapore">Singapore</option>
+                        <option value="South Africa">South Africa</option>
+                        <option value="South Korea">South Korea</option>
+                        <option value="Sri Lanka">Sri Lanka</option>
+                        <option value="Thailand">Thailand</option>
+                        <option value="UAE">United Arab Emirates</option>
+                        <option value="UK">United Kingdom</option>
+                        <option value="USA">United States</option>
+                        <option value="Vietnam">Vietnam</option>
+                    </select>
+
+                    <select>
+                        <option>Select Department</option>
+                        <option>Cardiology</option>
+                        <option>Neurology</option>
+                        <option>Orthopedics</option>
+                        <option>Oncology (Cancer)</option>
+                        <option>Nephrology (Kidney)</option>
+                        <option>Urology</option>
+                        <option>Gastroenterology</option>
+                        <option>Hepatology (Liver)</option>
+                        <option>Pulmonology (Lungs)</option>
+                        <option>Endocrinology</option>
+                        <option>Rheumatology</option>
+                        <option>Dermatology (Skin)</option>
+                        <option>ENT (Ear, Nose, Throat)</option>
+                        <option>Ophthalmology (Eye)</option>
+                        <option>Gynecology</option>
+                        <option>Obstetrics</option>
+                        <option>Pediatrics</option>
+                        <option>General Surgery</option>
+                        <option>Neurosurgery</option>
+                        <option>Plastic Surgery</option>
+                        <option>Cosmetic Surgery</option>
+                        <option>Dental Care</option>
+                        <option>Psychiatry</option>
+                        <option>Psychology</option>
+                        <option>Physiotherapy</option>
+                        <option>Rehabilitation</option>
+                        <option>Radiology</option>
+                        <option>Anesthesiology</option>
+                        <option>Internal Medicine</option>
+                        <option>Emergency Medicine</option>
+                        <option>Transplant Surgery</option>
+                    </select>
+
+                    <input type="text" placeholder="Search Hospital">
+
+                    <button>Appointment</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    {% include 'user-side/footer.html' %}
+
+    <script src="{% static 'user-side/contact.js' %}"></script>
+</body>
+</html>

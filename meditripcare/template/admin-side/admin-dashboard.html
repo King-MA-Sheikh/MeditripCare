@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meditrip Care - मेडिट्रिप केयर | Admin Dashboard</title>
+    {% load static %}
+    
+    <!-- Add CSRF token for AJAX requests -->
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'admin-side/admin-dashboard.css' %}">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader-container">
+            <div class="meditrip-logo">
+                <div class="logo-circle">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h1 class="logo-text">Meditrip Care</h1>
+                <p class="logo-subtext">Admin Dashboard</p>
+            </div>
+            
+            <div class="loader-wrapper">
+                <div class="loader">
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                </div>
+                <div class="loading-text">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button class="scroll-to-top" id="scrollToTopBtn">
+        <i class='bx bx-chevron-up'></i>
+        <span>Back to Top</span>
+    </button>
+
+    <!-- Main Container -->
+    <div class="dashboard-container" id="mainContent">
+        <!-- Left Navigation Panel -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <img src="{% static 'images/mohd ikrar.jpeg' %}" alt="Meditrip Care Logo">
+                <h2>Meditrip <span>Care</span></h2>
+                <span class="live-badge">LIVE</span>
+            </div>
+            
+            <div class="sidebar-menu">
+                <ul>
+                    <li class="active">
+                        <a href="{% url 'admin_dashboard' %}">
+                            <i class='bx bxs-dashboard'></i>
+                            <span>Dashboard</span>
+                            <span class="badge" id="dashboardUpdates">●</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'patient_management' %}">
+                            <i class='bx bxs-user'></i>
+                            <span>Patients</span>
+                            <span class="badge" id="patientCount">0</span>
+                        </a>
+                    </li>
+                     <li>
+                        <a href="{% url 'hospital-admin' %}">
+                            <i class='bx bxs-building-house'></i>
+                            <span>Hospitals</span>
+                            <!-- Updated with dynamic hospital count -->
+                            <span class="badge hospital-count" id="hospitalCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'doctor-admin' %}">
+                            <i class="fa fa-medkit"></i>
+                            <span>Doctors</span>
+                            <!-- Updated with dynamic doctor count -->
+                            <span class="badge doctor-count" id="doctorCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'home' %}">
+                            <i class='bx bxs-home'></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'about' %}">
+                            <i class="fas fa-users"></i>
+                            <span>About Us</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'services' %}">
+                            <i class='bx bx-user-plus'></i>
+                            <span>Services</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'testimonials' %}">
+                            <i class='bx bxs-conversation'></i>
+                            <span>Testimonials</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'blog' %}">
+                            <i class='bx bx-package'></i>
+                            <span>Our Blogs</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'contact' %}">
+                            <i class='bx bxs-contact'></i>
+                            <span>Contacts</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'account_settings' %}">
+                            <i class='bx bxs-cog'></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="admin-profile">
+                    <img src="{% static 'images/logo.png' %}" alt="Admin Profile">
+                    <div class="admin-info">
+                        <h4>Admin User</h4>
+                        <p>Super Admin</p>
+                        <small id="serverStatus">● Online</small>
+                    </div>
+                </div>
+                <a href="{% url 'login' %}" class="logout-btn">
+                    <i class='bx bx-log-out'></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Section -->
+            <header class="main-header">
+                <div class="header-left">
+                    <i class="bx bx-menu" id="menu-toggle"></i>
+                    <div class="datetime-display">
+                        <i class='bx bx-time'></i>
+                        <div class="datetime-text">
+                            <span id="current-date">Monday, 15 Jan 2024</span>
+                            <span id="current-time">10:30:45 AM</span>
+                            <small class="last-updated" id="lastUpdated">Last updated: Just now</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="header-center">
+                    <h1>Admin Dashboard</h1>
+                    <p id="dashboardStatus">System is running smoothly</p>
+                </div>
+                
+                <div class="header-right">
+                    <div class="search-box">
+                        <i class='bx bx-search'></i>
+                        <input type="text" placeholder="Search patients, appointments...">
+                    </div>
+                    
+                    <button class="refresh-btn" id="manualRefreshBtn">
+                        <i class='bx bx-refresh'></i>
+                        Refresh Now
+                    </button>
+                    
+                    <div class="header-actions">
+                        <div class="notification-icon">
+                            <i class="bx bx-bell"></i>
+                            <span class="notification-count" id="notificationCount">0</span>
+                            <div class="notification-dropdown">
+                                <div class="notification-header">
+                                    <h4>Recent Notifications</h4>
+                                    <div class="notification-filter">
+                                        <select id="notificationTimeFilter">
+                                            <option value="1">Last 1 hour</option>
+                                            <option value="6">Last 6 hours</option>
+                                            <option value="24">Last 24 hours</option>
+                                            <option value="all">All</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <ul id="notificationList">
+                                    <li>
+                                        <i class='bx bxs-calendar-plus'></i>
+                                        <div>
+                                            <p>System is loading...</p>
+                                            <small>Just now</small>
+                                        </div>
+                                    </li>
+                                </ul>
+                                <a href="{% url 'patient_management' %}" class="view-all">
+                                    <i class='bx bx-user'></i> View All Patients
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-dropdown">
+                            <div class="profile-icon">
+                                <img src="{% static 'images/logo.png' %}" alt="Admin Profile">
+                                <span class="update-indicator"></span>
+                            </div>
+                            <div class="dropdown-content">
+                                <a href="{% url 'my-profile' %}"><i class='bx bxs-user'></i> My Profile</a>
+                                <a href="{% url 'account_settings' %}"><i class='bx bxs-cog'></i> Account Settings</a>
+                                <a href="{% url 'help&support' %}"><i class='bx bxs-help-circle'></i> Help & Support</a>
+                                <div class="divider"></div>
+                                <a href="{% url 'login' %}" class="logout"><i class='bx bx-log-out'></i> Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Realtime Stats Header -->
+                <div class="realtime-stats">
+                    <div>
+                        <h2>Welcome back, Admin</h2>
+                        <p>Live updates every 3 seconds • <span id="connectionStatus">Connected to server</span></p>
+                    </div>
+                    <div class="system-info">
+                        <span><i class='bx bx-server'></i> API Response: <span id="apiResponseTime">--</span>ms</span>
+                        <span style="margin-left: 15px;"><i class='bx bx-data'></i> Data Updates: <span id="updateCount">0</span></span>
+                    </div>
+                </div>
+                
+                <!-- Stats Cards -->
+                <div class="stats-cards">
+                    <div class="stat-card" id="patientStatCard">
+                        <div class="stat-icon" style="background-color: #e3f2fd;">
+                            <i class='bx bxs-user' style="color: #1976d2;"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalPatients">0</h3>
+                            <p>Total Patients</p>
+                            <small id="newPatientsToday">+0 new today</small>
+                        </div>
+                        <span class="stat-change up" id="patientChange">+0%</span>
+                    </div>
+                    
+                    <div class="stat-card" id="appointmentStatCard">
+                        <div class="stat-icon" style="background-color: #e8f5e9;">
+                            <i class='bx bxs-calendar-check' style="color: #388e3c;"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="todayAppointments">0</h3>
+                            <p>Today's Appointments</p>
+                            <small id="newAppointmentsToday">+0 new today</small>
+                        </div>
+                        <span class="stat-change up" id="appointmentChange">+0%</span>
+                    </div>
+                    
+                    <div class="stat-card" id="hospitalStatCard">
+                        <div class="stat-icon" style="background-color: #fff3e0;">
+                            <i class='bx bxs-building-house' style="color: #f57c00;"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalHospitals">0</h3>
+                            <p>Partner Hospitals</p>
+                            <small>Active connections</small>
+                        </div>
+                        <span class="stat-change up" id="hospitalChange">+0</span>
+                    </div>
+                    
+                    <div class="stat-card" id="doctorStatCard">
+                        <div class="stat-icon" style="background-color: #fce4ec;">
+                            <i class='bx bxs-user-md' style="color: #c2185b;"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="totalDoctors">0</h3>
+                            <p>Active Doctors</p>
+                            <small>Available now</small>
+                        </div>
+                        <span class="stat-change" id="doctorChange">+0%</span>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity and Quick Stats -->
+                <div class="content-row">
+                    <div class="recent-activity">
+                        <div class="section-header">
+                            <h3><i class='bx bxs-time-five'></i> Recent Activity</h3>
+                            <button class="refresh-btn small" id="refreshActivityBtn">
+                                <i class='bx bx-refresh'></i>
+                            </button>
+                        </div>
+                        <div class="activity-list" id="activityList">
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    <i class='bx bxs-user-plus'></i>
+                                </div>
+                                <div class="activity-details">
+                                    <p>Loading recent activities...</p>
+                                    <small>Just now</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="activity-actions" id="activityActions">
+                            <button class="action-btn filter-btn" data-filter="all">
+                                <i class='bx bx-filter'></i> All
+                            </button>
+                            <button class="action-btn filter-btn" data-filter="patients">
+                                <i class='bx bx-user'></i> Patients
+                            </button>
+                            <button class="action-btn filter-btn" data-filter="appointments">
+                                <i class='bx bx-calendar'></i> Appointments
+                            </button>
+                            <button class="action-btn filter-btn" data-filter="system">
+                                <i class='bx bx-server'></i> System
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-stats">
+                        <div class="section-header">
+                            <h3><i class='bx bx-trending-up'></i> Live Trends</h3>
+                            <div class="trend-controls">
+                                <select id="trendTimeRange" class="trend-select">
+                                    <option value="today">Today</option>
+                                    <option value="week">This Week</option>
+                                    <option value="month">This Month</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="stats-chart">
+                            <div class="chart-container">
+                                <canvas id="trendChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="trend-summary">
+                            <div class="trend-item">
+                                <span>Peak Hour</span>
+                                <strong id="peakHour">10 AM</strong>
+                            </div>
+                            <div class="trend-item">
+                                <span>Avg. Appointments</span>
+                                <strong id="avgAppointments">45</strong>
+                            </div>
+                            <div class="trend-item">
+                                <span>Growth Rate</span>
+                                <strong id="growthRate" class="positive">+12%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Patients with Pagination -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3><i class='bx bxs-user'></i> Recent Patients</h3>
+                        <div class="section-actions">
+                            <button class="action-btn export-btn" id="exportPatientsBtn">
+                                <i class='bx bx-export'></i> Export to Excel
+                            </button>
+                            <button class="refresh-btn small" id="refreshPatientsBtn">
+                                <i class='bx bx-refresh'></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="recentPatientsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Age</th>
+                                    <th>Gender</th>
+                                    <th>Contact</th>
+                                    <th>Status</th>
+                                    <th>Registered</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientsTableBody">
+                                <tr>
+                                    <td colspan="8" style="text-align: center; padding: 20px; color: #64748b;">
+                                        <i class='bx bx-loader bx-spin'></i> Loading patients...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-container" id="patientsPagination">
+                        <div class="pagination-info">
+                            <span id="patientsCount">Showing 0 of 0 patients</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn prev-btn" id="prevPatientsBtn" disabled>
+                                <i class='bx bx-chevron-left'></i> Previous
+                            </button>
+                            <div class="page-numbers" id="patientsPageNumbers">
+                                <span class="page-number active">1</span>
+                            </div>
+                            <button class="pagination-btn next-btn" id="nextPatientsBtn" disabled>
+                                Next <i class='bx bx-chevron-right'></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- System Status -->
+                <div class="content-section system-status-section">
+                    <div class="section-header">
+                        <h3><i class='bx bxs-server'></i> System Status & Health</h3>
+                        <button class="refresh-btn small" id="refreshSystemBtn">
+                            <i class='bx bx-refresh'></i> Refresh
+                        </button>
+                    </div>
+                    <div class="system-status" id="systemStatusPanel">
+                        <div class="status-item" id="dbStatusItem">
+                            <div class="status-indicator active"></div>
+                            <div class="status-info">
+                                <p>Database Server</p>
+                                <small>Running • Response: <span id="dbResponseTime">--</span>ms</small>
+                            </div>
+                            <div class="status-value" id="dbStatusValue">100%</div>
+                        </div>
+                        <div class="status-item" id="apiStatusItem">
+                            <div class="status-indicator active"></div>
+                            <div class="status-info">
+                                <p>API Gateway</p>
+                                <small>Running • Uptime: <span id="apiUptime">99.9%</span></small>
+                            </div>
+                            <div class="status-value" id="apiStatusValue">99.9%</div>
+                        </div>
+                        <div class="status-item" id="emailStatusItem">
+                            <div class="status-indicator warning"></div>
+                            <div class="status-info">
+                                <p>Email Service</p>
+                                <small>Queue: <span id="emailQueue">0</span> • Status: <span id="emailStatus">Active</span></small>
+                            </div>
+                            <div class="status-value" id="emailStatusValue">95%</div>
+                        </div>
+                        <div class="status-item" id="storageStatusItem">
+                            <div class="status-indicator active"></div>
+                            <div class="status-info">
+                                <p>Storage Service</p>
+                                <small>Running • Used: <span id="storageUsed">78%</span></small>
+                            </div>
+                            <div class="status-value" id="storageStatusValue">78%</div>
+                        </div>
+                    </div>
+                    
+                    <div class="system-metrics">
+                        <div class="metric">
+                            <span>Memory Usage</span>
+                            <div class="progress-bar">
+                                <div class="progress" id="memoryUsage" style="width: 65%; background: #3b82f6;"></div>
+                            </div>
+                            <span id="memoryUsageValue">65%</span>
+                        </div>
+                        <div class="metric">
+                            <span>CPU Load</span>
+                            <div class="progress-bar">
+                                <div class="progress" id="cpuLoad" style="width: 42%; background: #10b981;"></div>
+                            </div>
+                            <span id="cpuLoadValue">42%</span>
+                        </div>
+                        <div class="metric">
+                            <span>Network I/O</span>
+                            <div class="progress-bar">
+                                <div class="progress" id="networkIO" style="width: 28%; background: #f59e0b;"></div>
+                            </div>
+                            <span id="networkIOValue">28%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Appointments with Pagination -->
+                <div class="content-section">
+                    <div class="section-header">
+                        <h3><i class='bx bxs-calendar'></i> Recent Appointments</h3>
+                        <div class="section-actions">
+                            <button class="action-btn export-btn" id="exportAppointmentsBtn">
+                                <i class='bx bx-export'></i> Export to Excel
+                            </button>
+                            <button class="refresh-btn small" id="refreshAppointmentsBtn">
+                                <i class='bx bx-refresh'></i> Refresh
+                            </button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table" id="recentAppointmentsTable">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Department</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointmentsTableBody">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 20px; color: #64748b;">
+                                        <i class='bx bx-loader bx-spin'></i> Loading appointments...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination-container" id="appointmentsPagination">
+                        <div class="pagination-info">
+                            <span id="appointmentsCount">Showing 0 of 0 appointments</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button class="pagination-btn prev-btn" id="prevAppointmentsBtn" disabled>
+                                <i class='bx bx-chevron-left'></i> Previous
+                            </button>
+                            <div class="page-numbers" id="appointmentsPageNumbers">
+                                <span class="page-number active">1</span>
+                            </div>
+                            <button class="pagination-btn next-btn" id="nextAppointmentsBtn" disabled>
+                                Next <i class='bx bx-chevron-right'></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Details Section -->
+                <div class="contact-section" id="contactSection">
+                    <h3><i class='bx bxs-contact'></i> Contact Information</h3>
+                    <div class="contact-grid">
+                        <div class="contact-item">
+                            <i class='bx bx-user'></i>
+                            <div>
+                                <h4>Admin Contact</h4>
+                                <p>John Doe</p>
+                                <p>admin@meditripcare.com</p>
+                                <p>+1 (555) 123-4567</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class='bx bx-support'></i>
+                            <div>
+                                <h4>Support</h4>
+                                <p>Email: support@meditripcare.com</p>
+                                <p>Phone: +1 (555) 987-6543</p>
+                                <p>24/7 Available</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class='bx bx-phone-call'></i>
+                            <div>
+                                <h4>Emergency Contact</h4>
+                                <p>+1 (555) 911-9111</p>
+                                <small>For urgent medical assistance</small>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class='bx bx-buildings'></i>
+                            <div>
+                                <h4>Office Address</h4>
+                                <p>123 Healthcare St, Medical City, MC 12345</p>
+                                <small>Mon-Fri: 9AM-6PM</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <footer class="main-footer">
+                <div class="footer-left">
+                    <p>© 2026 Meditrip Care - मेडिट्रिप केयर. All rights reserved.</p>
+                    <small>Version: <span id="appVersion">1.1.0</span> • Last Update: <span id="lastDataSync">Just now</span></small>
+                </div>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Help Center</a>
+                    <a href="#" id="systemReportBtn">System Report</a>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Real-time Data Update Modal -->
+    <div class="modal-overlay" id="updateModal" style="display: none;">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2><i class='bx bx-bell'></i> New Updates</h2>
+                <button class="close-modal" onclick="closeUpdateModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="updateMessages">
+                    <p><i class='bx bx-check-circle' style="color: #10b981;"></i> Dashboard data refreshed</p>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="closeUpdateModal()">Dismiss</button>
+                <button type="button" class="btn-submit" onclick="loadDashboardData()">
+                    <i class='bx bx-refresh'></i> Refresh Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Status Modal -->
+    <div class="modal-overlay" id="connectionModal" style="display: none; background: rgba(0,0,0,0.7);">
+        <div class="modal" style="max-width: 500px; background: white;">
+            <div class="modal-header">
+                <h2><i class='bx bx-wifi'></i> Connection Status</h2>
+            </div>
+            <div class="modal-body">
+                <div class="connection-status">
+                    <div class="status-item" id="connectionStatusItem">
+                        <div class="status-indicator active"></div>
+                        <div class="status-info">
+                            <p>Server Connection</p>
+                            <small id="connectionDetails">Connecting...</small>
+                        </div>
+                    </div>
+                    <div class="status-item" id="dataStatusItem">
+                        <div class="status-indicator"></div>
+                        <div class="status-info">
+                            <p>Data Synchronization</p>
+                            <small id="dataDetails">Waiting for connection...</small>
+                        </div>
+                    </div>
+                    <div class="status-item" id="apiStatusItemModal">
+                        <div class="status-indicator"></div>
+                        <div class="status-info">
+                            <p>API Services</p>
+                            <small id="apiDetails">Checking...</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="reconnection-controls">
+                    <button class="btn-submit" id="reconnectBtn" style="width: 100%;">
+                        <i class='bx bx-refresh'></i> Reconnect Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- JavaScript Files -->
+    <script src="{% static 'admin-side/admin-dashboard.js' %}"></script>
+</body>
+</html>

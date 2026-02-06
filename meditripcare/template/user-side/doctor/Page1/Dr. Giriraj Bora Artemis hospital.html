@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View details</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+</head>
+<body>
+  {% include 'user-side/header.html' %}
+    
+    <!-- SERVICES HERO SECTION -->
+  <section class="services-hero">
+    <div class="services-center">
+
+      <h1>Dr. Giriraj Bora Artemis hospital</h1>
+
+      <div class="breadcrumb">
+        <a href="#">Home</a>
+        <span class="arrow">»</span>
+        <span class="active">Doctors</span>
+      </div>
+       </div>
+    </section>
+
+
+
+    <section class="doctor-profile">
+  <div class="doctor-container">
+
+    <!-- Left Image -->
+    <div class="doctor-image">
+      <img src="https://indiamedtrip.com/assets/uploads/doctors/dr-giriraj-bora-artemis-hospital.png" alt="Dr Ashok Seth">
+    </div>
+
+    <!-- Right Content -->
+    <div class="doctor-content">
+      <span class="badge">DOCTOR</span>
+
+      <h1>Dr. Giriraj Bora Artemis hospital</h1>
+
+      <h3>Specialist • Artemis Hospital</h3>
+
+      <p class="desc">
+        Dr. Giriraj Bora: A Leading Expert in Liver Transplant and GI & HPB Surgery
+      </p>
+
+      <div class="doctor-stats">
+        <div>
+          <h4>10+</h4>
+          <span>Years Experience</span>
+        </div>
+        <div>
+          <h4>120+</h4>
+          <span>Procedures</span>
+        </div>
+        <div>
+          <h4>Fortis Okhla</h4>
+          <span>Location</span>
+        </div>
+      </div>
+
+      <div class="doctor-actions">
+        <a href="../../../Contact Us/contact.html" class="btn-primary">Get Appointment</a>
+        <a href="../../../hospital/hospital.html" class="btn-link">View Hospitals</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="doctor-details-section">
+  <div class="container">
+
+    <!-- LEFT ABOUT -->
+    <div class="about-card">
+      <h2>About Dr. Giriraj Bora Artemis hospital</h2>
+      <p>Dr. Giriraj Bora: A Leading Expert in Liver Transplant and GI & HPB Surgeryr</p>
+    </div>
+
+    <!-- RIGHT EXPERIENCE -->
+    <div class="experience-card">
+      <h3>Experience Highlights</h3>
+      <ul>
+        <li>Doctorates from six prestigious national universities</li>
+        <li>Adjunct Professor of Cardiology at two esteemed institutions</li>
+        <li>Founder/Course Director of five major National & International Angioplasty Teaching Courses</li>
+        <li>Associate Director of TCT Scientific Sessions (USA)</li>
+        <li>Program Committee Member of Euro PCR</li>
+        <li>Invited lecturer at over 450 national & international meetings</li>
+        <li>Demonstrator of complex angioplasty techniques at over 100 meetings</li>
+        <li>Over 350 publications in peer-reviewed journals</li>
+        <li>Chapters in 30 books on Cardiology</li>
+        <li>Editor of 3 books</li>
+        <li>Trained over 500 cardiologists in advanced angioplasty techniques</li>
+      </ul>
+    </div>
+
+</section>
+
+{% include 'user-side/doctor/Page1/doctor-view.html' %}
+{% include 'user-side/footer.html' %}
+    
+</body>
+</html>

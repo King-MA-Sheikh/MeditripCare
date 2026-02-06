@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctors | Find the Best Medical Specialists</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="{% static 'user-side/doctor/doctor-all.css' %}">
+</head>
+<body>
+    {% include 'user-side/header.html' %}
+    
+    <!-- SERVICES HERO SECTION -->
+    <section class="services-hero">
+        <div class="services-center">
+            <h1>Our Expert Doctors</h1>
+            <div class="breadcrumb">
+                <a href="{% url 'home' %}">Home</a>
+                <span class="arrow">»</span>
+                <span class="active">All Doctors</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEARCH SECTION -->
+    <div class="search-container">
+        <form method="get" action="{% url 'doctors' %}" id="searchForm" class="search-box">
+            <input type="text" id="searchInput" name="search" placeholder="Search doctors by name, specialty, or hospital..." class="search-input" value="{{ search_query|default:'' }}">
+            <button type="submit" class="search-button">Search</button>
+        </form>
+        
+        <!-- Live search results will appear here -->
+        <div id="liveSearchResults" class="live-search-results" style="display: none;"></div>
+        
+        {% if search_query %}
+        <div class="search-results-info">
+            <p>Found {{ doctors.paginator.count }} doctor{{ doctors.paginator.count|pluralize }} for "{{ search_query }}"
+                <a href="{% url 'doctors' %}" class="clear-search">Clear Search</a>
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- DOCTORS GRID SECTION -->
+    <section class="doctors-section">
+        <div class="doctors-grid" id="doctorsGrid">
+            {% if doctors %}
+                {% for doctor in doctors %}
+                <div class="doctor-card">
+                    {% if doctor.is_verified %}
+                    <span class="verified">✔ Verified</span>
+                    {% endif %}
+                    
+                    <div class="doctor-img">
+                        <img src="{{ doctor.image|default:'https://via.placeholder.com/140x140/4f6df5/ffffff?text=DR' }}" 
+                            alt="{{ doctor.name }}"
+                            onerror="this.src='https://via.placeholder.com/140x140/4f6df5/ffffff?text=DR'">
+                    </div>
+                    
+                    <h3>{{ doctor.name }}</h3>
+                    <h4>{{ doctor.title|default:doctor.specialization|safe }}</h4>
+                    
+                    {% if doctor.hospital %}
+                    <span class="hospital">{{ doctor.hospital }}</span>
+                    {% endif %}
+                    
+                    <p>{{ doctor.description|truncatewords:20|default:"Medical specialist with expertise in their field" }}</p>
+                    
+                    <a href="{% url 'doctor_detail' doctor.doctor_id %}" class="view-profile">View Profile →</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-results" style="grid-column: 1 / -1;">
+                    <h3>No doctors found</h3>
+                    <p>Try searching with different keywords</p>
+                    <a href="{% url 'doctors' %}" class="view-all-button">View All Doctors</a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- SERVER-SIDE PAGINATION SECTION -->
+    {% if doctors and doctors.has_other_pages %}
+    <div class="server-pagination">
+        {% if doctors.has_previous %}
+            <a href="?page={{ doctors.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+               aria-label="Previous page">
+                « Previous
+            </a>
+        {% else %}
+            <span class="disabled">« Previous</span>
+        {% endif %}
+        
+        {% for num in doctors.paginator.page_range %}
+            {% if doctors.number == num %}
+                <span class="active">{{ num }}</span>
+            {% elif num > doctors.number|add:'-3' and num < doctors.number|add:'3' %}
+                <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+            {% endif %}
+        {% endfor %}
+        
+        {% if doctors.has_next %}
+            <a href="?page={{ doctors.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}" 
+               aria-label="Next page">
+                Next »
+            </a>
+        {% else %}
+            <span class="disabled">Next »</span>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% include 'user-side/footer.html' %}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchInput');
+            const searchForm = document.getElementById('searchForm');
+            const liveSearchResults = document.getElementById('liveSearchResults');
+            let searchTimeout;
+            
+            if (searchInput) {
+                // Focus on search input
+                searchInput.focus();
+                
+                // Live search as user types
+                searchInput.addEventListener('input', function() {
+                    clearTimeout(searchTimeout);
+                    const searchTerm = this.value.trim();
+                    
+                    if (searchTerm.length >= 2) {
+                        searchTimeout = setTimeout(() => {
+                            performLiveSearch(searchTerm);
+                        }, 300);
+                    } else {
+                        liveSearchResults.style.display = 'none';
+                    }
+                });
+                
+                // Handle Enter key - show live results if available
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const searchTerm = this.value.trim();
+                        
+                        if (searchTerm) {
+                            // First, check if we have live search results
+                            const liveResults = document.querySelectorAll('.live-result-item');
+                            if (liveResults.length > 0) {
+                                // If live results exist, go to first result's page
+                                const firstDoctorId = liveResults[0].getAttribute('data-doctor-id');
+                                if (firstDoctorId) {
+                                    window.location.href = `/doctors/${firstDoctorId}/`;
+                                } else {
+                                    // If no ID, perform regular search
+                                    searchForm.submit();
+                                }
+                            } else {
+                                // No live results, perform regular search
+                                searchForm.submit();
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Function to perform live search (shows results below search bar)
+            function performLiveSearch(searchTerm) {
+                if (searchTerm.length < 2) return;
+                
+                fetch(`/api/doctors/search/?q=${encodeURIComponent(searchTerm)}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success && data.doctors.length > 0) {
+                            displayLiveSearchResults(data.doctors);
+                        } else {
+                            liveSearchResults.innerHTML = '<div class="no-live-results">No doctors found. Try different keywords.</div>';
+                            liveSearchResults.style.display = 'block';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        liveSearchResults.innerHTML = '<div class="no-live-results">Error loading results. Please try again.</div>';
+                        liveSearchResults.style.display = 'block';
+                    });
+            }
+            
+            // Function to display live search results
+            function displayLiveSearchResults(doctors) {
+                let html = '<div class="live-results-container">';
+                html += `<div class="live-results-header">Found ${doctors.length} doctor${doctors.length !== 1 ? 's' : ''}</div>`;
+                
+                // Show all results (not limited to 5)
+                doctors.forEach(doctor => {
+                    html += `
+                        <div class="live-result-item" data-doctor-id="${doctor.id}">
+                            <div class="live-result-img">
+                                <img src="${doctor.image || 'https://via.placeholder.com/40x40/4f6df5/ffffff?text=DR'}" 
+                                     alt="${doctor.name}"
+                                     onerror="this.src='https://via.placeholder.com/40x40/4f6df5/ffffff?text=DR'">
+                            </div>
+                            <div class="live-result-info">
+                                <h4>${doctor.name}</h4>
+                                <p>${doctor.title.replace(/<br>/g, ' ').substring(0, 50)}${doctor.title.length > 50 ? '...' : ''}</p>
+                                ${doctor.hospital ? `<span class="live-result-hospital">${doctor.hospital}</span>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                // Add "View All" option that performs full search
+                if (doctors.length > 0) {
+                    const searchTerm = searchInput.value.trim();
+                    html += `<div class="live-result-view-all" onclick="performFullSearch('${searchTerm.replace(/'/g, "\\'")}')">View all ${doctors.length} results</div>`;
+                }
+                
+                html += '</div>';
+                liveSearchResults.innerHTML = html;
+                liveSearchResults.style.display = 'block';
+                
+                // Add click handlers to live results
+                const liveResultItems = document.querySelectorAll('.live-result-item');
+                liveResultItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        const doctorId = this.getAttribute('data-doctor-id');
+                        if (doctorId) {
+                            window.location.href = `/doctors/${doctorId}/`;
+                        }
+                    });
+                });
+            }
+            
+            // Function to perform full search (shows search results page)
+            window.performFullSearch = function(searchTerm) {
+                if (searchTerm) {
+                    window.location.href = `?search=${encodeURIComponent(searchTerm)}`;
+                }
+            };
+            
+            // Search button click - performs full search
+            const searchButton = document.querySelector('.search-button');
+            if (searchButton) {
+                searchButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const searchTerm = searchInput.value.trim();
+                    if (searchTerm) {
+                        window.location.href = `?search=${encodeURIComponent(searchTerm)}`;
+                    } else {
+                        window.location.href = "{% url 'doctors' %}";
+                    }
+                });
+            }
+            
+            // Clear search when clicking 'x' if empty
+            searchInput.addEventListener('input', function() {
+                const clearSearchLink = document.querySelector('.clear-search');
+                if (this.value.trim() === '' && clearSearchLink) {
+                    window.location.href = clearSearchLink.href;
+                }
+            });
+            
+            // Close live search when clicking outside
+            document.addEventListener('click', function(e) {
+                if (searchInput && !searchInput.contains(e.target) && 
+                    liveSearchResults && !liveSearchResults.contains(e.target)) {
+                    liveSearchResults.style.display = 'none';
+                }
+            });
+            
+            // Handle image errors
+            const doctorImages = document.querySelectorAll('.doctor-img img');
+            doctorImages.forEach(img => {
+                img.addEventListener('error', function() {
+                    this.src = 'https://via.placeholder.com/140x140/4f6df5/ffffff?text=DR';
+                });
+            });
+            
+            // Add smooth scroll for pagination
+            const paginationLinks = document.querySelectorAll('.server-pagination a');
+            paginationLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+        });
+    </script>
+</body>
+</html>

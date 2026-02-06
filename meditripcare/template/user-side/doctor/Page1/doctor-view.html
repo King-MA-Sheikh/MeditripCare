@@ -1,0 +1,769 @@
+{% load static %}
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+        background: #ffffff;
+        overflow-x: hidden;
+    }
+
+    /* ================= SERVICES HERO ================= */
+    .services-hero {
+        height: 65vh;
+        width: 100%;
+        background: #f4fbf9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+        z-index: -1;
+    }
+
+    /* Background circle design */
+    .services-hero::before,
+    .services-hero::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.04);
+    }
+
+    .services-hero::before {
+        width: 400px;
+        height: 400px;
+        left: -150px;
+        top: 120px;
+    }
+
+    .services-hero::after {
+        width: 450px;
+        height: 450px;
+        right: -180px;
+        top: -120px;
+    }
+
+    .services-center {
+        text-align: center;
+        position: relative;
+        z-index: 5;
+        padding: 0 20px;
+    }
+
+    .services-center h1 {
+        font-size: 48px;
+        font-weight: 700;
+        color: #0b0b0b;
+        margin-bottom: 18px;
+        line-height: 1.2;
+    }
+
+    /* ================= BREADCRUMB ================= */
+    .breadcrumb {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: #ffffff;
+        border-radius: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        font-size: 15px;
+        flex-wrap: wrap;
+    }
+
+    .breadcrumb a {
+        text-decoration: none;
+        color: #000;
+        font-weight: 500;
+        transition: color 0.3s ease;
+    }
+
+    .breadcrumb a:hover {
+        color: #5b78ff;
+    }
+
+    .breadcrumb .arrow {
+        color: #5b78ff;
+        font-weight: 600;
+    }
+
+    .breadcrumb .active {
+        color: #5b78ff;
+        font-weight: 600;
+    }
+
+    /* ================= DOCTOR PROFILE SECTION ================= */
+    .doctor-profile {
+        background: linear-gradient(180deg, #f4f9ff, #eef4ff);
+        padding: 60px 20px;
+    }
+
+    .doctor-container {
+        max-width: 1200px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        gap: 60px;
+    }
+
+    /* Image */
+    .doctor-image {
+        flex: 1;
+        background: #fff;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        transition: transform 0.4s ease;
+    }
+
+    .doctor-image:hover {
+        transform: translateY(-6px);
+    }
+
+    .doctor-image img {
+        width: 100%;
+        border-radius: 16px;
+        height: auto;
+        display: block;
+    }
+
+    /* Content */
+    .doctor-content {
+        flex: 1.2;
+    }
+
+    .badge {
+        display: inline-block;
+        background: #e3ecff;
+        color: #3556d8;
+        font-weight: 600;
+        padding: 6px 16px;
+        border-radius: 20px;
+        margin-bottom: 18px;
+    }
+
+    .doctor-content h1 {
+        font-size: 40px;
+        margin-bottom: 10px;
+        color: #000;
+        line-height: 1.2;
+    }
+
+    .doctor-content h3 {
+        font-size: 16px;
+        color: #0b3c74;
+        font-weight: 600;
+        margin-bottom: 18px;
+    }
+
+    .desc {
+        color: #4b5c73;
+        margin-bottom: 30px;
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+    /* Stats */
+    .doctor-stats {
+        display: flex;
+        gap: 60px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .doctor-stats h4 {
+        font-size: 22px;
+        color: #000;
+        margin-bottom: 5px;
+    }
+
+    .doctor-stats span {
+        font-size: 14px;
+        color: #6b7a90;
+        display: block;
+    }
+
+    /* Buttons */
+    .doctor-actions {
+        display: flex;
+        gap: 30px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .btn-primary {
+        background: #556ee6;
+        color: #fff;
+        padding: 14px 30px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: inline-block;
+        text-align: center;
+        min-width: 160px;
+    }
+
+    .btn-primary:hover {
+        background: #3f5bd9;
+        transform: translateY(-2px);
+    }
+
+    .btn-link {
+        color: #0b3c74;
+        font-weight: 600;
+        text-decoration: underline;
+        transition: color 0.3s ease;
+    }
+
+    .btn-link:hover {
+        color: #556ee6;
+    }
+
+    /* ================= DOCTOR DETAILS SECTION ================= */
+    .doctor-details-section {
+        background: #f4f8ff;
+        padding: 80px 0;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        padding: 0 20px;
+    }
+
+    /* ABOUT */
+    .about-card {
+        background: #fff;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.05);
+        transition: transform 0.3s ease;
+    }
+
+    .about-card h2 {
+        font-size: 24px;
+        margin-bottom: 10px;
+        color: #000;
+    }
+
+    .about-card p {
+        color: #555;
+        line-height: 1.6;
+    }
+
+    /* EXPERIENCE */
+    .experience-card {
+        background: #0f1f44;
+        color: #fff;
+        padding: 35px;
+        border-radius: 25px;
+    }
+
+    .experience-card h3 {
+        margin-bottom: 20px;
+        font-size: 24px;
+    }
+
+    .experience-card ul {
+        padding: 0;
+    }
+
+    .experience-card ul li {
+        list-style: none;
+        margin-bottom: 12px;
+        padding-left: 30px;
+        position: relative;
+        line-height: 1.5;
+    }
+
+    .experience-card ul li::before {
+        content: "✔";
+        position: absolute;
+        left: 0;
+        color: #4f7cff;
+    }
+
+    /* RIGHT STACK */
+    .right-stack {
+        grid-column: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    /* SPECIALIZATION */
+    .spec-card,
+    .member-card {
+        background: #fff;
+        padding: 30px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0,0,0,.05);
+        transition: transform 0.3s ease;
+    }
+
+    .spec-card h3,
+    .member-card h3 {
+        margin-bottom: 20px;
+        font-size: 24px;
+        color: #000;
+    }
+
+    .tags {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .tags span {
+        background: #f1faf7;
+        padding: 10px 18px;
+        border-radius: 30px;
+        border: 1px solid #cceee4;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    /* MEMBERSHIP */
+    .member-card ul {
+        padding: 0;
+    }
+
+    .member-card ul li {
+        list-style: none;
+        margin-bottom: 12px;
+        padding-left: 30px;
+        position: relative;
+        line-height: 1.5;
+    }
+
+    .member-card ul li::before {
+        content: "✔";
+        position: absolute;
+        left: 0;
+        color: #4f7cff;
+    }
+
+    /* HOVER EFFECTS */
+    .about-card:hover,
+    .spec-card:hover,
+    .member-card:hover {
+        transform: translateY(-5px);
+    }
+
+    /* ================= MAIN HEADER FIX ================= */
+    /* Override header styles to put search bar in line with nav */
+    .main-header .container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        position: relative;
+    }
+
+    /* Logo section adjustments */
+    .logo-section {
+        flex-shrink: 0;
+        margin-right: 20px;
+    }
+
+    /* Navigation area - allow search bar to be inside */
+    .main-nav {
+        display: flex;
+        align-items: center;
+        flex-grow: 1;
+        margin: 0 20px;
+    }
+
+    /* Nav list stays on left */
+    .nav-list {
+        display: flex;
+        list-style: none;
+        gap: 25px;
+        margin: 0;
+        padding: 0;
+        flex-grow: 1;
+    }
+
+    /* Search box positioned inside nav area */
+    .header-actions {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        min-width: 250px;
+    }
+
+    .search-box {
+        width: 100%;
+        min-width: 200px;
+        max-width: 300px;
+    }
+
+    .search-box input {
+        width: 100%;
+    }
+
+    /* Mobile menu button positioning */
+    .mobile-menu-btn {
+        display: none;
+        margin-left: 15px;
+    }
+
+    /* ================= RESPONSIVE DESIGN ================= */
+
+    /* Large Tablets (769px - 1024px) */
+    @media (max-width: 1024px) {
+        .doctor-container {
+            gap: 40px;
+        }
+        
+        .doctor-content h1 {
+            font-size: 36px;
+        }
+        
+        .doctor-stats {
+            gap: 40px;
+        }
+        
+        .container {
+            gap: 30px;
+        }
+        
+        .main-nav {
+            margin: 0 15px;
+        }
+        
+        .nav-list {
+            gap: 20px;
+        }
+        
+        .search-box {
+            min-width: 180px;
+        }
+    }
+
+    /* Tablets (577px - 768px) */
+    @media (max-width: 768px) {
+        .services-hero {
+            height: 50vh;
+            padding: 20px;
+        }
+
+        .services-center h1 {
+            font-size: 34px;
+        }
+
+        .breadcrumb {
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+
+        .doctor-profile {
+            padding: 40px 20px;
+        }
+
+        .doctor-container {
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .doctor-image {
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .doctor-content {
+            width: 100%;
+            text-align: center;
+        }
+
+        .doctor-content h1 {
+            font-size: 32px;
+        }
+
+        .doctor-stats {
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .doctor-actions {
+            justify-content: center;
+        }
+
+        .container {
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .right-stack {
+            grid-column: 1;
+        }
+        
+        .experience-card {
+            padding: 25px;
+        }
+        
+        /* Header responsive for tablet */
+        .main-header .container {
+            flex-wrap: wrap;
+            justify-content: space-between;
+        }
+        
+        .logo-section {
+            order: 1;
+            flex: 0 0 auto;
+            margin-right: 0;
+        }
+        
+        .main-nav {
+            order: 2;
+            width: 100%;
+            margin: 15px 0 0 0;
+            justify-content: space-between;
+        }
+        
+        .nav-list {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: white;
+            flex-direction: column;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            z-index: 1000;
+        }
+        
+        .nav-list.active {
+            display: flex;
+        }
+        
+        .header-actions {
+            order: 3;
+            width: 100%;
+            margin-top: 15px;
+            margin-left: 0;
+            min-width: unset;
+        }
+        
+        .search-box {
+            max-width: 100%;
+        }
+        
+        .mobile-menu-btn {
+            display: block;
+            order: 1;
+        }
+    }
+
+    /* Mobile Devices (426px - 576px) */
+    @media (max-width: 576px) {
+        .services-hero {
+            height: 40vh;
+        }
+
+        .services-center h1 {
+            font-size: 28px;
+        }
+
+        .services-hero::before {
+            width: 250px;
+            height: 250px;
+            left: -100px;
+            top: 80px;
+        }
+
+        .services-hero::after {
+            width: 300px;
+            height: 300px;
+            right: -120px;
+            top: -80px;
+        }
+
+        .doctor-profile {
+            padding: 30px 15px;
+        }
+
+        .doctor-content h1 {
+            font-size: 28px;
+        }
+
+        .doctor-content h3 {
+            font-size: 14px;
+        }
+
+        .desc {
+            font-size: 15px;
+        }
+
+        .doctor-stats {
+            gap: 20px;
+            justify-content: space-around;
+        }
+
+        .doctor-stats h4 {
+            font-size: 18px;
+        }
+
+        .doctor-actions {
+            gap: 20px;
+            flex-direction: column;
+        }
+
+        .btn-primary {
+            width: 100%;
+            min-width: unset;
+        }
+
+        .doctor-details-section {
+            padding: 50px 0;
+        }
+
+        .container {
+            padding: 0 15px;
+            gap: 25px;
+        }
+
+        .about-card,
+        .spec-card,
+        .member-card,
+        .experience-card {
+            padding: 20px;
+        }
+
+        .about-card h2,
+        .spec-card h3,
+        .member-card h3,
+        .experience-card h3 {
+            font-size: 20px;
+        }
+
+        .tags {
+            gap: 10px;
+        }
+
+        .tags span {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+        
+        /* Header mobile adjustments */
+        .header-actions {
+            flex-direction: column;
+            gap: 15px;
+        }
+    }
+
+    /* Small Mobile Devices (up to 425px) */
+    @media (max-width: 425px) {
+        .services-hero {
+            height: 35vh;
+        }
+
+        .services-center h1 {
+            font-size: 24px;
+        }
+
+        .breadcrumb {
+            font-size: 12px;
+            padding: 6px 12px;
+        }
+
+        .doctor-content h1 {
+            font-size: 24px;
+        }
+
+        .doctor-stats {
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .doctor-stats > div {
+            text-align: center;
+        }
+
+        .tags {
+            justify-content: center;
+        }
+        
+        .doctor-image {
+            padding: 15px;
+        }
+        
+        .doctor-image img {
+            border-radius: 12px;
+        }
+    }
+
+    /* Extra Small Devices (up to 320px) */
+    @media (max-width: 320px) {
+        .services-center h1 {
+            font-size: 20px;
+        }
+        
+        .doctor-content h1 {
+            font-size: 22px;
+        }
+        
+        .btn-primary {
+            padding: 12px 20px;
+            font-size: 14px;
+        }
+        
+        .tags span {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+    }
+
+    /* Landscape Orientation for Mobile */
+    @media (max-height: 500px) and (orientation: landscape) {
+        .services-hero {
+            height: 70vh;
+        }
+        
+        .doctor-profile {
+            padding: 30px 20px;
+        }
+    }
+
+    /* Print Styles */
+    @media print {
+        .services-hero,
+        .breadcrumb,
+        .doctor-actions {
+            display: none;
+        }
+        
+        .doctor-profile,
+        .doctor-details-section {
+            padding: 0;
+            background: white;
+        }
+        
+        .doctor-image,
+        .about-card,
+        .spec-card,
+        .member-card,
+        .experience-card {
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+    }
+</style>
+
+<!-- Your HTML content here -->
+<!-- Note: This is just the CSS part. The actual HTML content from your doctor-view.html would go below -->

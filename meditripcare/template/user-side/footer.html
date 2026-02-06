@@ -1,0 +1,589 @@
+{% load static %}
+    <style>
+        /* Custom Scrollbar Styles */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            border: 2px solid #f1f1f1;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #1a2530 0%, #2c3e50 100%);
+        }
+
+        /* For Firefox */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #2c3e50 #f1f1f1;
+        }
+
+        /* Custom scrollbar for specific elements */
+        .content-area::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content-area::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .content-area::-webkit-scrollbar-thumb {
+            background: rgba(0, 50, 73, 0.5);
+        }
+
+        .content-area::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 50, 73, 0.7);
+        }
+
+        /* Language list scrollable area */
+        .language-list-container {
+            scrollbar-width: thin;
+            scrollbar-color: var(--primary-color) var(--border-color);
+        }
+
+        .language-list-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .language-list-container::-webkit-scrollbar-track {
+            background: var(--border-color);
+        }
+
+        .language-list-container::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+        }
+
+        .language-list-container::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Smooth scrolling for the entire page */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom scrollbar for dropdown menus */
+        .dropdown-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .dropdown-menu::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .dropdown-menu::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Prevent horizontal scroll on body */
+        body {
+            overflow-x: hidden;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+        
+        /* ===== FOOTER STYLES ===== */
+        .footer {
+            background: linear-gradient(180deg, #031c34, #02162a), repeating-linear-gradient(45deg, rgba(255,255,255,0.03), rgba(255,255,255,0.03) 1px, transparent 1px, transparent 40px);
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 60px 0 30px;
+            width: 100vw;
+            max-width: 100%;
+            position: relative;
+            left: 0;
+            right: 0;
+        }
+        
+        /* Top Section */
+        .footer-top {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            padding: 0 40px 60px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .footer-cta h2 {
+            font-size: 36px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 0 0 15px 0;
+            color: white;
+        }
+        
+        .footer-form p {
+            color: #cfd8e3;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+        
+        .email-box {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+        
+        .email-box input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 16px;
+            min-width: 0;
+            width: 100%;
+        }
+        
+        .email-box input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .email-box input:focus {
+            outline: none;
+            border-color: #5b78ff;
+        }
+        
+        .email-box button {
+            padding: 15px 30px;
+            background: #5b78ff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .email-box button:hover {
+            background: #4a66e0;
+        }
+        
+        /* Main Footer */
+        .footer-main {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 60px;
+            padding: 50px 40px 40px;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .footer-col h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .footer-col ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .footer-col ul li {
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        
+        .footer-col ul li a {
+            color: #cfd8e3;
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 15px;
+            display: inline-block;
+            width: 100%;
+        }
+        
+        .footer-col ul li a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+        
+        /* Logo Column */
+        .logo-col .logo {
+            max-width: 200px;
+            margin-bottom: 20px;
+            width: auto;
+            height: auto;
+            display: block;
+        }
+        
+        .logo-col p {
+            color: #cfd8e3;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-size: 15px;
+        }
+        
+        .socials {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .socials a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s;
+            font-size: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            flex-shrink: 0;
+        }
+        
+        .socials a:hover {
+            background: #5b78ff;
+            border-color: #5b78ff;
+        }
+        
+        .language {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: 200px;
+        }
+        
+        .language label {
+            color: #cfd8e3;
+            font-size: 14px;
+        }
+        
+        .language select {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            color: white;
+            width: 100%;
+            cursor: pointer;
+        }
+        
+        .language select:focus {
+            outline: none;
+            border-color: #5b78ff;
+        }
+        
+        .language select option {
+            background: #02162a;
+            color: white;
+        }
+        
+        /* Support Column */
+        .footer-col.support ul li {
+            color: #cfd8e3;
+            font-size: 15px;
+            position: relative;
+            padding-left: 0;
+        }
+        
+        /* Address Column */
+        .address {
+            color: #cfd8e3;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        
+        .address:before {
+            content: "📞 ";
+            margin-right: 5px;
+        }
+        
+        /* Bottom Section */
+        .footer-bottom {
+            text-align: center;
+            padding: 20px 40px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            color: #cfd8e3;
+            font-size: 14px;
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Scroll to Top Button */
+        .scroll-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 48px;
+            height: 48px;
+            background: #5b78ff;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .scroll-top:hover {
+            background: #4a66e0;
+            transform: translateY(-3px);
+        }
+        
+        .scroll-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 1200px) {
+            .footer-main {
+                grid-template-columns: 1.5fr 1fr 1fr 1fr;
+                gap: 40px;
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+            
+            .footer-top {
+                gap: 40px;
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+            
+            .footer-bottom {
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .footer-main {
+                grid-template-columns: 1fr 1fr;
+                gap: 40px;
+            }
+            
+            .footer-top {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .footer {
+                padding: 40px 0 20px;
+            }
+            
+            .footer-cta h2 {
+                font-size: 28px;
+            }
+            
+            .footer-main {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+            
+            .footer-top {
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-bottom: 40px;
+            }
+            
+            .email-box {
+                flex-direction: column;
+            }
+            
+            .email-box button {
+                width: 100%;
+            }
+            
+            .scroll-top {
+                bottom: 20px;
+                right: 20px;
+                width: 40px;
+                height: 40px;
+                font-size: 18px;
+            }
+            
+            .footer-bottom {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .footer-cta h2 {
+                font-size: 24px;
+            }
+            
+            .footer-main,
+            .footer-top {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            .footer-bottom {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+        }
+        
+        /* PREVENT HORIZONTAL SCROLLING */
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+        }
+    </style>
+
+{% load static %}
+
+<footer class="footer">
+    <!-- TOP SECTION -->
+    <div class="footer-top">
+        <div class="footer-cta">
+            <h2>Trusted Global Healthcare,<br>Coordinated End to End</h2>
+        </div>
+        
+        <div class="footer-form">
+            <p>Meditrip Care guides international patients to verified hospitals and specialists with transparent, patient-first coordination.</p>
+            
+            <div class="email-box">
+                <input type="email" placeholder="Enter email">
+                <button>Submit Now</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- MAIN FOOTER -->
+    <div class="footer-main">
+        <!-- LOGO & SOCIAL -->
+        <div class="footer-col logo-col">
+            <img src="{% static 'images/logo.png' %}" class="logo" alt="MeditripCare">
+            <p>Meditrip Care is a global healthcare facilitation partner connecting patients with trusted hospitals and coordinated care abroad.</p>
+            
+            <div class="socials">
+                <a href="#">f</a>
+                <a href="#">t</a>
+                <a href="#">in</a>
+                <a href="#">p</a>
+            </div>
+            
+            <div class="language">
+                <label for="languageSelect">Language</label>
+                <select id="languageSelect" name="language">
+                    <option value="en">English</option>
+                </select>
+            </div>
+        </div>
+        
+        <!-- QUICK LINKS -->
+        <div class="footer-col">
+            <h3>Quick Link</h3>
+            <ul>
+                <li><a href="{% url 'about' %}">About Us</a></li>
+                <li><a href="#">Doctors</a></li>
+                <li><a href="#">Hospitals</a></li>
+                <li><a href="{% url 'services' %}">Services</a></li>
+                <li><a href="{% url 'blog' %}">Blog</a></li>
+                <li><a href="#">Careers</a></li>
+                <li><a href="#">Our Policy</a></li>
+                <li><a href="{% url 'contact' %}">Contact</a></li>
+            </ul>
+        </div>
+        
+        <!-- SUPPORT -->
+        <div class="footer-col support">
+            <h3>Support</h3>
+            <ul>
+                <li>24/7 Patient Assistance</li>
+                <li>Multilingual Care Coordinators</li>
+                <li>Verified Hospital Network</li>
+            </ul>
+        </div>
+        
+        <!-- ADDRESS -->
+        <div class="footer-col">
+            <h3>Address</h3>
+            <p class="address">
+                Plot 540 sector 52 wazirabad<br>
+                gurugram Haryana 1220003
+            </p>
+        </div>
+    </div>
+    
+    <!-- BOTTOM -->
+    <div class="footer-bottom">
+        © 2026 All rights reserved by Meditrip care
+    </div>
+    
+    <!-- SCROLL TO TOP -->
+    <button class="scroll-top">↑</button>
+</footer>
+
+<script>
+    // Scroll to top functionality
+    const scrollTopBtn = document.querySelector('.scroll-top');
+    
+    scrollTopBtn.addEventListener('click', function() {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    });
+    
+    // Show/hide scroll to top button
+    window.addEventListener('scroll', function() {
+        if (window.scrollY > 300) {
+            scrollTopBtn.classList.add('visible');
+        } else {
+            scrollTopBtn.classList.remove('visible');
+        }
+    });
+    
+    // Prevent horizontal scrolling
+    document.addEventListener('DOMContentLoaded', function() {
+        document.documentElement.style.overflowX = 'hidden';
+        document.body.style.overflowX = 'hidden';
+    });
+</script>
+
+</body>
+</html>

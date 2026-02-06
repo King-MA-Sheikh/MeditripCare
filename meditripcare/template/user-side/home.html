@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meditrip Care - मेडिट्रिप केयर</title>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    {% load static %}
+    <link rel="icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'user-side/home.css' %}">
+
+</head>
+<body>
+    {% include 'user-side/header.html' %}
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <div class="container">
+                <h1>Global Medical Trips Made Simple</h1>
+                
+                <!-- Appointment Section -->
+                <section class="appointment-section">
+                    <div class="appointment-container">
+                        <div class="appointment-header">
+                            <h2>Make an Appointment</h2>
+                            <p class="appointment-subtitle">Select your preferred date and time</p>
+                        </div>
+                        
+                        <form class="appointment-form" id="appointmentForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="patientName">Patient Name</label>
+                                    <input type="text" id="patientName" placeholder="Enter patient name" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="phoneNumber">Phone Number</label>
+                                    <input type="tel" id="phoneNumber" placeholder="Enter phone number" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="appointmentDate">Select Date</label>
+                                    <div class="date-input-wrapper">
+                                        <input type="text" id="appointmentDate" placeholder="Click to select date">
+                                        <i class="fas fa-calendar-alt calendar-icon"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="appointmentTime">Select Time Slot</label>
+                                    <div class="time-input-wrapper">
+                                        <input type="text" id="appointmentTime" placeholder="Click to select time">
+                                        <i class="fas fa-clock clock-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="department">Select Department</label>
+                                    <div class="select-wrapper">
+                                        <select id="department" required>
+                                            <option value="">Choose department</option>
+                                            <option value="cardiology">Cardiology</option>
+                                            <option value="neurology">Neurology</option>
+                                            <option value="orthopedics">Orthopedics</option>
+                                            <option value="pediatrics">Pediatrics</option>
+                                            <option value="oncology">Oncology</option>
+                                            <option value="dermatology">Dermatology</option>
+                                        </select>
+                                        <i class="fas fa-chevron-down"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="hospital">Search Hospital</label>
+                                    <div class="search-wrapper">
+                                        <input type="text" id="hospital" placeholder="Search hospital" required>
+                                        <i class="fas fa-search"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="appointment-submit-btn" id="submitAppointmentBtn">
+                                <i class="fas fa-calendar-check"></i>
+                                Book Appointment
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Calendar Modal -->
+                    <div class="calendar-modal" id="calendarModal">
+                        <div class="calendar-container">
+                            <div class="calendar-header">
+                                <button type="button" class="calendar-nav-btn prev-month" id="prevMonth">
+                                    <i class="fas fa-chevron-left"></i>
+                                </button>
+                                <h3 class="calendar-month-year" id="currentMonthYear"></h3>
+                                <button type="button" class="calendar-nav-btn next-month" id="nextMonth">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="calendar-weekdays">
+                                <div>Sun</div>
+                                <div>Mon</div>
+                                <div>Tue</div>
+                                <div>Wed</div>
+                                <div>Thu</div>
+                                <div>Fri</div>
+                                <div>Sat</div>
+                            </div>
+                            
+                            <div class="calendar-days" id="calendarDays"></div>
+                            
+                            <div class="calendar-footer">
+                                <button class="calendar-today-btn" id="todayBtn">Today</button>
+                                <div class="calendar-actions">
+                                    <button class="calendar-cancel-btn" id="cancelCalendar">Cancel</button>
+                                    <button class="calendar-ok-btn" id="selectDateBtn">OK</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Time Slot Modal -->
+                    <div class="timeslot-modal" id="timeslotModal">
+                        <div class="timeslot-container">
+                            <div class="timeslot-header">
+                                <h3>Select Time Slot</h3>
+                                <button class="timeslot-close-btn" id="closeTimeslot">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="timeslot-grid" id="timeslotGrid">
+                                <!-- Time slots will be populated by JavaScript -->
+                            </div>
+                            
+                            <div class="timeslot-footer">
+                                <button class="timeslot-custom-btn" id="customTimeBtn">
+                                    <i class="fas fa-clock"></i>
+                                    Custom Time
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Custom Time Modal -->
+                    <div class="custom-time-modal" id="customTimeModal">
+                        <div class="custom-time-container">
+                            <div class="custom-time-header">
+                                <h3>Enter Custom Time</h3>
+                                <button class="custom-time-close" id="closeCustomTime">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="custom-time-inputs">
+                                <div class="custom-time-group">
+                                    <label for="customHour">Hour (HH)</label>
+                                    <input type="number" id="customHour" min="0" max="23" placeholder="00">
+                                </div>
+                                <div class="custom-time-separator">:</div>
+                                <div class="custom-time-group">
+                                    <label for="customMinute">Minute (MM)</label>
+                                    <input type="number" id="customMinute" min="0" max="59" placeholder="00">
+                                </div>
+                                <div class="custom-time-group">
+                                    <label for="customPeriod">AM/PM</label>
+                                    <select id="customPeriod">
+                                        <option value="AM">AM</option>
+                                        <option value="PM">PM</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="custom-time-footer">
+                                <button class="custom-time-cancel" id="cancelCustomTime">Cancel</button>
+                                <button class="custom-time-ok" id="saveCustomTime">OK</button>
+                            </div>
+                        </div>
+                    </div>
+                  </section>                
+        </main>
+    </div> 
+
+
+   <section class="about-section">
+
+  <div class="about-container">
+
+    <!-- LEFT SIDE -->
+    <div class="about-left">
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="circle">10+</div>
+          <p>Years of<br>Experience</p>
+        </div>
+
+        <div class="stat-box">
+          <div class="circle">20K+</div>
+          <p>Patients<br>Supported</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="about-right">
+
+      <h1>
+        Global Healthcare Access,<br>
+        Built on Trust
+      </h1>
+
+      <p class="about-desc">
+        meditrip care enables international patients to access trusted care
+        across borders with transparent guidance and end-to-end support.
+      </p>
+
+      <!-- FEATURE 1 -->
+      <div class="feature">
+        <div class="icon purple">
+          🏥
+        </div>
+        <div>
+          <h4>Medical Expertise</h4>
+          <p>Accurate case assessment and trusted hospital matching.</p>
+        </div>
+      </div>
+
+      <!-- FEATURE 2 -->
+      <div class="feature">
+        <div class="icon pink"></div>
+        <div>
+          <h4>Global Care Coordination</h4>
+          <p>End-to-end support across travel, treatment, and recovery.</p>
+        </div>
+      </div>
+
+      <!-- BOTTOM -->
+      <div class="about-bottom">
+
+        <a href="#" class="about-btn">About Us</a>
+
+        <div class="author">
+          <img src="assets/images/author.png" alt="author">
+          <div>
+            <strong>Meditrip care Director</strong>
+            <span>Leadership Team</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+
+
+
+
+  <!-- ABOUT BELOW SECTION -->
+<section class="about-below">
+  <div class="video-row">
+
+    <!-- LEFT CONTENT -->
+    <div class="about-left">
+
+      <!-- SPAN BUTTON -->
+      <div class="dot-switch">
+        <span class="dot"></span>
+        <span>Why Choose us</span>
+      </div>
+
+      <!-- HEADING -->
+      <h2 class="about-title">
+        Experience Excellence <br />
+        in Medical Care
+      </h2>
+
+      <!-- PARAGRAPH -->
+      <p class="about-text">
+        Expert Receive top-quality medical care advanced treatment
+        compassionate support & personalized healthcare solutions for your
+        overall well-being and recovery.
+      </p>
+
+    </div>
+
+    <!-- RIGHT VIDEO BOX -->
+    <div class="video-box">
+      <img src="assets/images/choose-image.png" alt="Why Choose Us" />
+      <div class="play-btn">▶</div>
+    </div>
+
+  </div>
+</section>
+
+
+ 
+
+
+
+
+<section class="why-cards-section">
+  <div class="why-cards">
+
+    <!-- CARD 1 -->
+    <div class="why-card card-purple">
+      <div class="icon-circle">
+        <i class="fas fa-bolt"></i>
+      </div>
+      <h3>Quick Response</h3>
+      <p>
+        Receive top-quality medical care advanced treatment
+      </p>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="why-card card-pink">
+      <div class="icon-circle">
+        <i class="fas fa-user-md"></i>
+      </div>
+      <h3>Customer Focus</h3>
+      <p>
+        Patients first personalized and compassionate care
+      </p>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="why-card card-yellow">
+      <div class="icon-circle">
+        <i class="fas fa-stethoscope"></i>
+      </div>
+      <h3>50+ Expert Doctors</h3>
+      <p>
+        Experience doctor providing specialized quality
+      </p>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="why-card card-green">
+      <div class="icon-circle">
+        <i class="fas fa-clock"></i>
+      </div>
+      <h3>24/7 Instant Support</h3>
+      <p>
+        Round-the-clock support for your healthcare
+      </p>
+    </div>
+
+  </div>
+</section>
+
+
+
+
+
+<section class="treatment-info">
+  <div class="treatment-container">
+
+    <!-- LEFT IMAGE -->
+    <div class="treatment-image">
+      <img src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5"
+      alt="">
+    </div>
+
+    <!-- RIGHT CONTENT -->
+    <div class="treatment-text">
+      <span class="badge">● Treatment</span>
+
+      <h2>Human Health Testing Treatment</h2>
+
+      <p>
+        Comprehensive human health testing and advanced treatment services,
+        providing accurate diagnostics, personalized care plans, and effective
+        medical solutions to promote long-term well-being.
+      </p>
+
+      <p>
+        Comprehensive human health testing and advanced treatment services,
+        providing accurate diagnostics, personalized care plans.
+      </p>
+
+      <div class="treatment-footer">
+        <button class="btn-appointment"><a href="{% url contact-us %}">Appointment</a></button>
+
+        <div class="author">
+          <div class="author-img">60X60</div>
+          <div>
+            <strong>Anjelina Watson</strong>
+            <p>Managing Director</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<section class="hospital-section">
+  <div class="hospital-header">
+    <span class="pill"> <strong>.</strong>Hospitals</span>
+    <h2>Explore Top Hospitals</h2>
+
+    <div class="nav-btns">
+      <button onclick="prevHospital()">&#10094;</button>
+      <button onclick="nextHospital()">&#10095;</button>
+    </div>
+  </div>
+
+  <div class="hospital-slider">
+    <div class="hospital-track" id="hospitalTrack">
+
+      <!-- CARD 1 -->
+      <div class="hospital-card">
+        <img src="https://i.imgur.com/z8n0X7B.png"
+        alt="">
+        <div class="card-body">
+          <h3>Asian Institute of Medical Sciences</h3>
+          <p>
+            Leading destination for weight-loss & cosmetic transformation.
+            Also offers cancer, ortho, neuro & general surgery care.
+          </p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+
+      <!-- CARD 2 -->
+      <div class="hospital-card">
+        <img src="https://i.imgur.com/z8n0X7B.png" 
+        alt="">
+        <div class="card-body">
+          <h3>Apollo Hospitals</h3>
+          <p>
+            Asia’s most trusted medical brand with 140+ countries served.
+            Complete ecosystem – treatment, rehab, insurance, telemedicine.
+          </p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+      <!-- CARD 3 -->
+      <div class="hospital-card">
+        <img src="https://images.unsplash.com/photo-1586773860418-d37222d8fce3"
+        alt="">
+        <div class="card-body">
+          <h3>Medanta</h3>
+          <p>
+            Medanta offers advanced medical care with patient-focused support.
+          </p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+
+
+      <!-- CARD 4 -->
+      <div class="hospital-card">
+        <img src="https://images.unsplash.com/photo-1576765607924-b6f57f6b7f03"
+        alt="">
+        <div class="card-body">
+          <h3>Fortis Hospital</h3>
+          <p>World-class infrastructure and expert doctors.</p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+      <!-- CARD 5 -->
+      <div class="hospital-card">
+        <img src="https://images.unsplash.com/photo-1504439468489-c8920d796a29"
+        alt="">
+        <div class="card-body">
+          <h3>Max Healthcare</h3>
+          <p>Comprehensive healthcare services with excellence.</p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+      <!-- CARD 6 -->
+      <div class="hospital-card">
+        <img src="https://images.unsplash.com/photo-1580281657521-6f8a6b9b1b0c"
+        alt="">
+        <div class="card-body">
+          <h3>BLK Super Specialty</h3>
+          <p>One of Asia’s largest tertiary care hospitals.</p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+      <!-- CARD 7 -->
+      <div class="hospital-card">
+        <img src="https://images.unsplash.com/photo-1600959907703-125ba1374a12"
+        alt="">
+        <div class="card-body">
+          <h3>Narayana Health</h3>
+          <p>Affordable world-class healthcare services.</p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+      <!-- CARD 8 -->
+      <div class="hospital-card">
+        <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118"
+        alt="">
+        <div class="card-body">
+          <h3>Artemis Hospital</h3>
+          <p>Leading multi-specialty hospital in India.</p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+      <!-- CARD 9 -->
+      <div class="hospital-card">
+        <img src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5"
+        alt="">
+        <div class="card-body">
+          <h3>Manipal Hospitals</h3>
+          <p>Integrated healthcare delivery network.</p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+
+      <!-- CARD 10 -->
+      <div class="hospital-card">
+        <img src="https://images.unsplash.com/photo-1597764690533-1f79a3f6d35a"
+        alt="">
+        <div class="card-body">
+          <h3>AIIMS Delhi</h3>
+          <p>India’s premier medical institute.</p>
+          <a href="#">View Details →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="doctors-section">
+  <div class="section-head">
+    <span class="dot">● Doctors</span>
+    <h2>Meet Our Specialists</h2>
+
+
+  <div class="slider-wrapper">
+    <div class="doctor-slider" id="doctorSlider">
+
+      <!-- CARD 1 -->
+      <div class="doctor-card">
+        <img src="assets/images/doc1.jpg" alt="">
+        <h3>Dr. Arvinder Singh Soin</h3>
+        <p>Chairman, Institute of Liver Transplantation</p>
+        <span>95+ Years Experience</span>
+        <a href="#">View Details →</a>
+      </div>
+
+      <!-- CARD 2 -->
+      <div class="doctor-card">
+        <img src="assets/images/doc2.jpg" alt="">
+        <h3>Dr. Ashok Seth</h3>
+        <p>Chairman Cardiac Science, Fortis</p>
+        <span>45+ Years Experience</span>
+        <a href="#">View Details →</a>
+      </div>
+
+      <!-- CARD 3 -->
+      <div class="doctor-card">
+        <img src="assets/images/doc3.jpg" alt="">
+        <h3>Dr. Anish Gupta</h3>
+        <p>Specialist CK Birla Hospital</p>
+        <span>20+ Years Experience</span>
+        <a href="#">View Details →</a>
+      </div>
+
+      <!-- CARD 4 -->
+      <div class="doctor-card">
+        <img src="assets/images/doc4.jpg" alt="">
+        <h3>Dr. Giriraj Bora</h3>
+        <p>Specialist Artemis Hospital</p>
+        <span>18+ Years Experience</span>
+        <a href="#">View Details →</a>
+      </div>
+
+       <!-- CARD 5 -->
+      <div class="doctor-card">
+        <img src="assets/images/doc4.jpg" alt="">
+        <h3>Dr. Giriraj Bora</h3>
+        <p>Specialist Artemis Hospital</p>
+        <span>18+ Years Experience</span>
+        <a href="#">View Details →</a>
+      </div>
+
+       <!-- CARD 6 -->
+      <div class="doctor-card">
+        <img src="assets/images/doc4.jpg" alt="">
+        <h3>Dr. Giriraj Bora</h3>
+        <p>Specialist Artemis Hospital</p>
+        <span>18+ Years Experience</span>
+        <a href="#">View Details →</a>
+      </div>
+
+      
+       <!-- CARD 7 -->
+      <div class="doctor-card">
+        <img src="assets/images/doc4.jpg" alt="">
+        <h3>Dr. Giriraj Bora</h3>
+        <p>Specialist Artemis Hospital</p>
+        <span>18+ Years Experience</span>
+        <a href="#">View Details →</a>
+      </div>
+
+      
+       <!-- CARD 8 -->
+      <div class="doctor-card">
+        <img src="assets/images/doc4.jpg" alt="">
+        <h3>Dr. Giriraj Bora</h3>
+        <p>Specialist Artemis Hospital</p>
+        <span>18+ Years Experience</span>
+        <a href="#">View Details →</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+
+
+<section class="process-section">
+  <span class="process-tag">● Working Process</span>
+
+  <h2 class="process-title">Guiding You Through Every Step</h2>
+
+  <div class="process-grid">
+
+    <!-- Card 1 -->
+    <div class="process-card">
+      <div class="icon-wrap">
+        <img src="assets/icons/assessment.svg" alt="">
+      </div>
+      <h3>Health Assessment</h3>
+      <p>Comprehensive assessment personalized health care</p>
+      <div class="step">01</div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="process-card">
+      <div class="icon-wrap">
+        <img src="assets/icons/treatment.svg" alt="">
+      </div>
+      <h3>Treatment Plant</h3>
+      <p>Customized treatment for health recovery.</p>
+      <div class="step">02</div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="process-card">
+      <div class="icon-wrap">
+        <img src="assets/icons/guidance.svg" alt="">
+      </div>
+      <h3>Medical Guidance</h3>
+      <p>Expert advice for better health decisions</p>
+      <div class="step">03</div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="process-card">
+      <div class="icon-wrap">
+        <img src="assets/icons/support.svg" alt="">
+      </div>
+      <h3>Monitoring & Support</h3>
+      <p>Ongoing care for continuous health improvement</p>
+      <div class="step">04</div>
+    </div>
+
+  </div>
+</section>
+
+
+<section class="faq-section">
+  <div class="faq-container">
+
+    <!-- LEFT IMAGE -->
+    <div class="faq-image">
+      <img src="https://via.placeholder.com/520x516" alt="FAQ Image">
+    </div>
+
+    <!-- RIGHT CONTENT -->
+    <div class="faq-content">
+      <h2>Medical FAQs – Everything<br>You Need to Know</h2>
+
+      <!-- FAQ 1 -->
+      <div class="faq-item active">
+        <div class="faq-question">
+          <span>What should I bring to my first appointment?</span>
+          <i class="arrow"></i>
+        </div>
+        <div class="faq-answer">
+          How do I book or reschedule an appointment? Appointments can be
+          scheduled online portal, or at the front desk.
+        </div>
+      </div>
+
+      <!-- FAQ 2 -->
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>What insurance plans do you accept?</span>
+          <i class="arrow"></i>
+        </div>
+        <div class="faq-answer">
+          We accept most major insurance plans. Please contact support for
+          detailed information.
+        </div>
+      </div>
+
+      <!-- FAQ 3 -->
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>What insurance plans do you accept?</span>
+          <i class="arrow"></i>
+        </div>
+        <div class="faq-answer">
+          We accept most major insurance plans. Please contact support for
+          detailed information.
+        </div>
+      </div>
+
+      <!-- FAQ 4 -->
+      <div class="faq-item">
+        <div class="faq-question">
+          <span>Do I need a referral to see a specialist?</span>
+          <i class="arrow"></i>
+        </div>
+        <div class="faq-answer">
+          In most cases, referrals are not required. However, some insurance
+          plans may need it.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<section class="testimonial-section">
+  <div class="testimonial-container">
+
+    <!-- LEFT CONTENT -->
+    <div class="testimonial-left">
+      <span class="badge">● Testimonials</span>
+
+      <h2>
+        Patient Testimonials <br />
+        Healthier Happier Smiles
+      </h2>
+
+      <p>
+        Discover real patient testimonials highlighting our expert medical care
+        and personalized treatments, and compassionate support.
+      </p>
+
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+
+        <p class="review">
+          <i>This is very good hospital and service of  meditrip care is fabulous</i>
+        </p>
+
+        <div class="user">
+          <img src="https://i.pravatar.cc/60?img=12" alt="user" />
+          <div>
+            <strong>Anuj Shukla</strong>
+            <span>Petient</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT IMAGE -->
+    <div class="testimonial-right">
+      <img
+        src="https://via.placeholder.com/550x626"
+        alt="testimonial"
+      />
+    </div>
+
+  </div>
+</section>
+
+{% include 'user-side/footer.html' %}
+    
+<!-- <script src="hospital-slider.js"></script> -->
+<script src="{% static 'user-side/home.js' %}"></script>
+</body>
+</html>

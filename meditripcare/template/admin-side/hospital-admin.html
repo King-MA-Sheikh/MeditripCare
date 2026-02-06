@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Admin - Hospital Management | IndiaMedTrip</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Admin CSS -->
+    <link rel="stylesheet" href="{% static 'admin-side/hospital-admin.css' %}">
+    
+    <!-- Inline Admin Loading Styles -->
+    <style>
+        /* ADMIN SPECIFIC LOADING SCREEN */
+        .admin-loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .admin-loading-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .admin-loader-container {
+            text-align: center;
+            color: white;
+            max-width: 500px;
+            padding: 2rem;
+            animation: adminFadeInUp 0.8s ease;
+        }
+
+        .admin-logo-circle {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.25rem;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            animation: adminPulse 2s infinite;
+        }
+
+        .admin-logo-circle i {
+            font-size: 3rem;
+            color: white;
+        }
+
+        .admin-logo-text {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-logo-subtext {
+            font-size: 1.125rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+        }
+
+        .admin-loader {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .admin-loader-bar {
+            width: 0.75rem;
+            height: 2.5rem;
+            background: white;
+            animation: adminLoaderAnimation 1.2s ease-in-out infinite;
+            border-radius: 4px;
+        }
+
+        .admin-loader-bar:nth-child(1) { animation-delay: 0s; }
+        .admin-loader-bar:nth-child(2) { animation-delay: 0.2s; }
+        .admin-loader-bar:nth-child(3) { animation-delay: 0.4s; }
+        .admin-loader-bar:nth-child(4) { animation-delay: 0.6s; }
+
+        .admin-loading-text {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        @keyframes adminPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.1);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 1.25rem rgba(255, 255, 255, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+            }
+        }
+
+        @keyframes adminLoaderAnimation {
+            0%, 40%, 100% {
+                transform: scaleY(0.4);
+            }
+            20% {
+                transform: scaleY(1);
+            }
+        }
+
+        @keyframes adminFadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(1.875rem);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Body loaded state */
+        body.admin-loaded .admin-header,
+        body.admin-loaded .admin-main,
+        body.admin-loaded .quick-actions {
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        /* Toast notifications */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 3000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            max-width: 350px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .toast-notification.show {
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            border-left: 4px solid #4CAF50;
+            background: #f0fff4;
+            color: #2e7d32;
+        }
+
+        .toast-error {
+            border-left: 4px solid #f44336;
+            background: #fff0f0;
+            color: #c62828;
+        }
+
+        .toast-warning {
+            border-left: 4px solid #ff9800;
+            background: #fff8e1;
+            color: #ef6c00;
+        }
+
+        .toast-info {
+            border-left: 4px solid #2196F3;
+            background: #f0f8ff;
+            color: #1565c0;
+        }
+
+        .toast-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Admin loading overlay */
+        .admin-loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .admin-loading .loading-spinner {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .admin-loading .loading-spinner i {
+            font-size: 2rem;
+            color: #1a237e;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .admin-loading .loading-spinner p {
+            color: #333;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <!-- ADMIN LOADING SCREEN -->
+    <div class="admin-loading-screen" id="adminLoadingScreen">
+        <div class="admin-loader-container">
+            <div class="meditrip-logo">
+                <div class="admin-logo-circle">
+                    <i class="fas fa-hospital"></i>
+                </div>
+                <h1 class="admin-logo-text">Hospital Admin</h1>
+                <p class="admin-logo-subtext">Management System</p>
+            </div>
+            
+            <div class="loader-wrapper">
+                <div class="admin-loader">
+                    <div class="admin-loader-bar"></div>
+                    <div class="admin-loader-bar"></div>
+                    <div class="admin-loader-bar"></div>
+                    <div class="admin-loader-bar"></div>
+                </div>
+                <div class="admin-loading-text">Loading dashboard...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN HEADER -->
+    <header class="admin-header" style="opacity: 0; visibility: hidden;">
+        <div class="admin-header-container">
+            <div class="admin-brand">
+                <h1><i class="fas fa-hospital"></i> Hospital Management</h1>
+                <p>Admin Dashboard - Create and Manage Hospital Listings</p>
+            </div>
+            <div class="admin-actions">
+                <button class="btn-stats" onclick="toggleStats()">
+                    <i class="fas fa-chart-bar"></i> Stats
+                </button>
+                <a href="/hospitals/" class="btn-view-public" target="_blank">
+                    <i class="fas fa-eye"></i> View Public Page
+                </a>
+                <button class="btn-logout" onclick="logout()" data-dashboard-url="{% url 'admin_dashboard' %}">
+                    <i class="fas fa-sign-out-alt"></i> Back to Dashboard
+                </button>
+            </div>
+        </div>
+        
+        <!-- STATS BAR -->
+        <div class="stats-bar" id="statsBar" style="display: none;">
+            <div class="stats-container">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalHospitals">0</span>
+                    <span class="stat-label">Total Hospitals</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" id="publishedHospitals">0</span>
+                    <span class="stat-label">Published</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" id="draftHospitals">0</span>
+                    <span class="stat-label">Drafts</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" id="totalSpecialties">0</span>
+                    <span class="stat-label">Total Specialties</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN ADMIN CONTENT -->
+    <main class="admin-main" style="opacity: 0; visibility: hidden;">
+        <!-- QUICK ACTIONS BAR -->
+        <div class="quick-actions" style="opacity: 0; visibility: hidden;">
+            <div class="quick-action-item" onclick="openAddHospitalModal()">
+                <i class="fas fa-plus-circle"></i>
+                <span>Add Hospital</span>
+            </div>
+            <div class="quick-action-item" onclick="exportHospitals()">
+                <i class="fas fa-download"></i>
+                <span>Export Data</span>
+            </div>
+            <div class="quick-action-item" onclick="document.getElementById('importFile').click()">
+                <i class="fas fa-upload"></i>
+                <span>Import Data</span>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importHospitals(event)">
+            </div>
+            <div class="quick-action-item" onclick="showAllHospitals()">
+                <i class="fas fa-list"></i>
+                <span>View All</span>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <section class="admin-content">
+            <!-- ACTION BAR -->
+            <div class="action-bar">
+                <h2><i class="fas fa-hospital-alt"></i> Manage Hospitals</h2>
+                <div class="action-buttons">
+                    <button class="btn-add-hospital" onclick="openAddHospitalModal()">
+                        <i class="fas fa-plus-circle"></i> Add New Hospital
+                    </button>
+                    <button class="btn-refresh" onclick="refreshHospitals()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <!-- SEARCH AND FILTERS -->
+            <div class="filter-bar">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="adminSearchInput" placeholder="Search hospitals by name, description...">
+                    <button onclick="searchHospitalsAdmin()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+                
+                <div class="filter-options">
+                    <select id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="published">Published</option>
+                        <option value="draft">Draft</option>
+                    </select>
+                    
+                    <select id="sortFilter">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name-asc">Name A-Z</option>
+                        <option value="name-desc">Name Z-A</option>
+                    </select>
+                    
+                    <button class="btn-clear-filters" onclick="clearFilters()">
+                        <i class="fas fa-times"></i> Clear Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- HOSPITALS GRID -->
+            <div class="hospitals-admin-grid" id="hospitalsAdminGrid">
+                <div class="loading-message">
+                    <i class="fas fa-spinner fa-spin"></i> Loading hospitals...
+                </div>
+            </div>
+
+            <!-- PAGINATION -->
+            <div class="admin-pagination" id="adminPagination">
+                <!-- Pagination will be loaded here -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ADD/EDIT HOSPITAL MODAL -->
+    <div class="modal-overlay" id="hospitalModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-hospital"></i> <span id="modalTitle">Add New Hospital</span></h3>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <form id="hospitalForm">
+                    {% csrf_token %}
+                    <input type="hidden" id="hospitalId" value="">
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="hospitalName"><i class="fas fa-building"></i> Hospital Name *</label>
+                            <input type="text" id="hospitalName" required placeholder="Enter hospital name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hospitalSlug"><i class="fas fa-link"></i> URL Slug *</label>
+                            <input type="text" id="hospitalSlug" required placeholder="e.g., apollo-hospital">
+                            <small class="slug-hint">This will be used in the URL: /hospitals/<span id="slugPreview">slug</span>/</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="hospitalDescription"><i class="fas fa-file-alt"></i> Description *</label>
+                        <textarea id="hospitalDescription" rows="4" required placeholder="Enter hospital description..."></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="hospitalImage"><i class="fas fa-image"></i> Image URL</label>
+                            <input type="text" id="hospitalImage" placeholder="https://example.com/image.jpg" value="https://indiamedtrip.com/assets/images/hospitals_placeholder.png">
+                            <small>Leave empty to use default placeholder</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hospitalStatus"><i class="fas fa-toggle-on"></i> Status</label>
+                            <select id="hospitalStatus">
+                                <option value="published">Published</option>
+                                <option value="draft">Draft</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- ADDITIONAL FIELDS FOR DETAIL PAGE -->
+                    <div class="form-section">
+                        <h4><i class="fas fa-info-circle"></i> Detail Page Information</h4>
+                        
+                        <div class="form-group">
+                            <label for="hospitalTag"><i class="fas fa-tag"></i> Hospital Tag</label>
+                            <input type="text" id="hospitalTag" placeholder="e.g., HOSPITAL, SUPER SPECIALITY" value="HOSPITAL">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hospitalHeroText"><i class="fas fa-quote-left"></i> Hero Text</label>
+                            <textarea id="hospitalHeroText" rows="3" placeholder="Main description for the hero section..."></textarea>
+                            <small>This appears in the main hero section of the detail page</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hospitalAboutText"><i class="fas fa-info-circle"></i> About Hospital Text</label>
+                            <textarea id="hospitalAboutText" rows="4" placeholder="Detailed about information..."></textarea>
+                            <small>Detailed description for the "About Hospital" section</small>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hospitalWhyChoose1"><i class="fas fa-check"></i> Why Choose Us Point 1 *</label>
+                                <input type="text" id="hospitalWhyChoose1" placeholder="First reason to choose this hospital" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="hospitalWhyChoose2"><i class="fas fa-check"></i> Why Choose Us Point 2 *</label>
+                                <input type="text" id="hospitalWhyChoose2" placeholder="Second reason to choose this hospital" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hospitalWhyChoose3"><i class="fas fa-check"></i> Why Choose Us Point 3</label>
+                                <input type="text" id="hospitalWhyChoose3" placeholder="Third reason to choose this hospital">
+                            </div>
+                            <div class="form-group">
+                                <label for="hospitalWhyChoose4"><i class="fas fa-check"></i> Why Choose Us Point 4</label>
+                                <input type="text" id="hospitalWhyChoose4" placeholder="Fourth reason to choose this hospital">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hospitalWhyChoose5"><i class="fas fa-check"></i> Why Choose Us Point 5</label>
+                                <input type="text" id="hospitalWhyChoose5" placeholder="Fifth reason to choose this hospital">
+                            </div>
+                            <div class="form-group">
+                                <label for="hospitalSpecialties"><i class="fas fa-stethoscope"></i> Specialties *</label>
+                                <input type="text" id="hospitalSpecialties" placeholder="e.g., Cardiology, Oncology, Neurology, Orthopedics" required>
+                                <small>Comma separated list of specialties</small>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hospitalLocation"><i class="fas fa-map-marker-alt"></i> Location</label>
+                            <input type="text" id="hospitalLocation" placeholder="e.g., Delhi, India">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hospitalDoctorsText"><i class="fas fa-user-md"></i> Doctors Section Text</label>
+                            <textarea id="hospitalDoctorsText" rows="2" placeholder="Text for the doctors section...">Doctor profiles will appear here once added for this hospital.</textarea>
+                        </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+                        <button type="button" class="btn-preview-form" onclick="previewFromForm()">
+                            <i class="fas fa-eye"></i> Preview
+                        </button>
+                        <button type="button" class="btn-save" onclick="saveHospital()">
+                            <i class="fas fa-save"></i> Save Hospital
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="deleteModal" style="display: none;">
+        <div class="modal-content delete-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-exclamation-triangle"></i> Confirm Deletion</h3>
+                <button class="close-modal" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <p>Are you sure you want to delete <strong id="deleteHospitalName"></strong>?</p>
+                <p class="warning-text">This action cannot be undone. The hospital card and its detail page will be permanently removed.</p>
+                
+                <div class="delete-actions">
+                    <button class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                    <button class="btn-delete" onclick="confirmDelete()">
+                        <i class="fas fa-trash"></i> Delete Permanently
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PREVIEW WINDOW (will open in new tab) -->
+    <iframe id="previewFrame" style="display:none;"></iframe>
+
+    <!-- JS Files -->
+    <script src="{% static 'admin-side/hospital-admin.js' %}"></script>
+    
+    <!-- INITIALIZATION SCRIPT -->
+    <script>
+        // Wait for DOM to be fully loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Admin page DOM loaded');
+            
+            // Show admin loading screen
+            const adminLoadingScreen = document.getElementById('adminLoadingScreen');
+            
+            // Set a timeout for loading (2 seconds)
+            setTimeout(function() {
+                // Hide loading screen
+                adminLoadingScreen.classList.add('hidden');
+                
+                // Show main content
+                setTimeout(function() {
+                    adminLoadingScreen.style.display = 'none';
+                    
+                    // Mark body as loaded
+                    document.body.classList.add('admin-loaded');
+                    
+                    // Initialize admin functionality
+                    console.log('Initializing admin dashboard...');
+                    
+                    // Make sure JS functions are loaded
+                    if (typeof window.initializeHospitals === 'function') {
+                        window.initializeHospitals();
+                    } else {
+                        console.error('initializeHospitals function not found');
+                        // Try to load hospitals manually
+                        loadHospitalsFromAPI(1);
+                    }
+                    
+                    // Setup event listeners
+                    if (typeof window.setupEventListeners === 'function') {
+                        window.setupEventListeners();
+                    }
+                    
+                    // Setup keyboard shortcuts
+                    if (typeof window.setupKeyboardShortcuts === 'function') {
+                        window.setupKeyboardShortcuts();
+                    }
+                    
+                    // Setup action dots
+                    if (typeof window.setupActionDots === 'function') {
+                        window.setupActionDots();
+                    }
+                    
+                    console.log('Admin dashboard initialized successfully');
+                }, 300);
+            }, 1500);
+        });
+        
+        // Global fallback functions
+        window.showToast = function(message, type = 'info') {
+            // Remove existing toast
+            const existingToast = document.querySelector('.toast-notification');
+            if (existingToast) {
+                existingToast.remove();
+            }
+            
+            // Create new toast
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-circle',
+                warning: 'exclamation-triangle',
+                info: 'info-circle'
+            };
+            
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <i class="fas fa-${icons[type] || 'info-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 10);
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.remove();
+                    }
+                }, 300);
+            }, 3000);
+        };
+        
+        // Show loading state
+        window.showLoading = function(message = 'Loading...') {
+            if (!document.querySelector('.admin-loading')) {
+                const overlay = document.createElement('div');
+                overlay.className = 'admin-loading';
+                overlay.innerHTML = `
+                    <div class="loading-spinner">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p>${message}</p>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+            } else {
+                document.querySelector('.admin-loading .loading-spinner p').textContent = message;
+            }
+        };
+        
+        // Hide loading state
+        window.hideLoading = function() {
+            const overlay = document.querySelector('.admin-loading');
+            if (overlay) {
+                overlay.remove();
+            }
+        };
+    </script>
+</body>
+</html>

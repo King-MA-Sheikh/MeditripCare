@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help & Support | Meditrip Care Admin</title>
+    {% load static %}
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'admin-side/help-n-support.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner">
+            <i class="bx bx-loader-circle bx-spin"></i>
+            <p>Loading Help Center...</p>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="help-container">
+        <!-- Header -->
+        <header class="help-header">
+            <div class="header-left">
+                <a href="{% url 'admin_dashboard' %}" class="back-btn">
+                    <i class='bx bx-arrow-back'></i> Back to Dashboard
+                </a>
+                <h1><i class='bx bx-help-circle'></i> Help & Support Center</h1>
+                <p>Get assistance, browse documentation, and connect with our support team</p>
+            </div>
+            <div class="header-right">
+                <div class="support-actions">
+                    <button class="btn-primary" id="liveChatBtn">
+                        <i class='bx bx-chat'></i> Live Chat
+                    </button>
+                    <button class="btn-secondary" id="emergencyBtn">
+                        <i class='bx bx-sos'></i> Emergency Support
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="help-main">
+            <!-- Quick Support Section -->
+            <section class="quick-support">
+                <div class="section-header">
+                    <h2><i class='bx bx-support'></i> Quick Support</h2>
+                    <p>Get immediate help with common issues</p>
+                </div>
+                
+                <div class="support-cards">
+                    <div class="support-card">
+                        <div class="card-icon urgent">
+                            <i class='bx bx-error-circle'></i>
+                        </div>
+                        <h3>System Issues</h3>
+                        <p>Server down, login problems, or critical errors</p>
+                        <button class="btn-primary report-issue" data-issue="system">
+                            Report Issue
+                        </button>
+                    </div>
+                    
+                    <div class="support-card">
+                        <div class="card-icon feature">
+                            <i class='bx bx-cog'></i>
+                        </div>
+                        <h3>Feature Help</h3>
+                        <p>How to use specific features or modules</p>
+                        <button class="btn-primary report-issue" data-issue="feature">
+                            Get Help
+                        </button>
+                    </div>
+                    
+                    <div class="support-card">
+                        <div class="card-icon bug">
+                            <i class='bx bx-bug'></i>
+                        </div>
+                        <h3>Bug Report</h3>
+                        <p>Found a bug or unexpected behavior</p>
+                        <button class="btn-primary report-issue" data-issue="bug">
+                            Report Bug
+                        </button>
+                    </div>
+                    
+                    <div class="support-card">
+                        <div class="card-icon request">
+                            <i class='bx bx-edit'></i>
+                        </div>
+                        <h3>Feature Request</h3>
+                        <p>Suggest new features or improvements</p>
+                        <button class="btn-primary report-issue" data-issue="request">
+                            Submit Request
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ Section -->
+            <section class="faq-section">
+                <div class="section-header">
+                    <h2><i class='bx bx-question-mark'></i> Frequently Asked Questions</h2>
+                    <p>Quick answers to common questions</p>
+                </div>
+                
+                <div class="search-box">
+                    <i class='bx bx-search'></i>
+                    <input type="text" id="faqSearch" placeholder="Search for answers...">
+                    <button class="btn-secondary" id="clearSearch">Clear</button>
+                </div>
+                
+                <div class="faq-categories">
+                    <div class="category-tabs">
+                        <button class="category-tab active" data-category="general">General</button>
+                        <button class="category-tab" data-category="dashboard">Dashboard</button>
+                        <button class="category-tab" data-category="patients">Patients</button>
+                        <button class="category-tab" data-category="appointments">Appointments</button>
+                        <button class="category-tab" data-category="settings">Settings</button>
+                        <button class="category-tab" data-category="security">Security</button>
+                    </div>
+                    
+                    <div class="faq-list" id="faqList">
+                        <!-- FAQ items will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Support Section -->
+            <section class="contact-section">
+                <div class="section-header">
+                    <h2><i class='bx bx-envelope'></i> Contact Support</h2>
+                    <p>Get in touch with our support team</p>
+                </div>
+                
+                <div class="contact-options">
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <i class='bx bx-phone'></i>
+                        </div>
+                        <h3>Phone Support</h3>
+                        <p class="contact-info">+1 (800) 123-4567</p>
+                        <p class="contact-hours">Mon-Fri: 9AM-6PM EST</p>
+                        <button class="btn-secondary" id="callSupportBtn">
+                            <i class='bx bx-phone-call'></i> Call Now
+                        </button>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <i class='bx bx-envelope'></i>
+                        </div>
+                        <h3>Email Support</h3>
+                        <p class="contact-info">support@meditripcare.com</p>
+                        <p class="contact-hours">24/7 Email Support</p>
+                        <button class="btn-secondary" id="emailSupportBtn">
+                            <i class='bx bx-mail-send'></i> Send Email
+                        </button>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <i class='bx bx-chat'></i>
+                        </div>
+                        <h3>Live Chat</h3>
+                        <p class="contact-info">Available Now</p>
+                        <p class="contact-hours">Mon-Sun: 8AM-10PM EST</p>
+                        <button class="btn-primary" id="startChatBtn">
+                            <i class='bx bx-message'></i> Start Chat
+                        </button>
+                    </div>
+                    
+                    <div class="contact-card">
+                        <div class="contact-icon">
+                            <i class='bx bx-video'></i>
+                        </div>
+                        <h3>Video Call</h3>
+                        <p class="contact-info">Schedule a call</p>
+                        <p class="contact-hours">By appointment only</p>
+                        <button class="btn-secondary" id="scheduleCallBtn">
+                            <i class='bx bx-calendar'></i> Schedule
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Support Ticket System -->
+            <section class="ticket-section">
+                <div class="section-header">
+                    <h2><i class='bx bx-ticket'></i> Support Tickets</h2>
+                    <p>Track and manage your support requests</p>
+                </div>
+                
+                <div class="ticket-actions">
+                    <button class="btn-primary" id="createTicketBtn">
+                        <i class='bx bx-plus'></i> Create New Ticket
+                    </button>
+                    <button class="btn-secondary" id="refreshTicketsBtn">
+                        <i class='bx bx-refresh'></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="ticket-filters">
+                    <select id="ticketStatusFilter" class="filter-select">
+                        <option value="all">All Tickets</option>
+                        <option value="open">Open</option>
+                        <option value="pending">Pending</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                    <select id="ticketPriorityFilter" class="filter-select">
+                        <option value="all">All Priorities</option>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                        <option value="urgent">Urgent</option>
+                    </select>
+                    <input type="date" id="ticketDateFilter" class="filter-date">
+                </div>
+                
+                <div class="tickets-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ticket ID</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Created</th>
+                                <th>Last Update</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ticketsTableBody">
+                            <!-- Tickets will be loaded here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="no-tickets" id="noTicketsMessage">
+                    <i class='bx bx-ticket'></i>
+                    <h3>No Support Tickets</h3>
+                    <p>You haven't created any support tickets yet.</p>
+                    <button class="btn-primary" id="createFirstTicketBtn">
+                        Create Your First Ticket
+                    </button>
+                </div>
+            </section>
+
+            <!-- Documentation Section -->
+            <section class="docs-section">
+                <div class="section-header">
+                    <h2><i class='bx bx-book'></i> Documentation & Guides</h2>
+                    <p>Learn how to use Meditrip Care effectively</p>
+                </div>
+                
+                <div class="docs-grid">
+                    <div class="doc-card">
+                        <div class="doc-icon">
+                            <i class='bx bx-book-open'></i>
+                        </div>
+                        <h3>Getting Started</h3>
+                        <p>Beginner's guide to Meditrip Care</p>
+                        <a href="#" class="doc-link">View Guide <i class='bx bx-right-arrow-alt'></i></a>
+                    </div>
+                    
+                    <div class="doc-card">
+                        <div class="doc-icon">
+                            <i class='bx bx-user'></i>
+                        </div>
+                        <h3>Patient Management</h3>
+                        <p>Complete guide to managing patients</p>
+                        <a href="#" class="doc-link">View Guide <i class='bx bx-right-arrow-alt'></i></a>
+                    </div>
+                    
+                    <div class="doc-card">
+                        <div class="doc-icon">
+                            <i class='bx bx-calendar'></i>
+                        </div>
+                        <h3>Appointments</h3>
+                        <p>Scheduling and managing appointments</p>
+                        <a href="#" class="doc-link">View Guide <i class='bx bx-right-arrow-alt'></i></a>
+                    </div>
+                    
+                    <div class="doc-card">
+                        <div class="doc-icon">
+                            <i class='bx bx-cog'></i>
+                        </div>
+                        <h3>System Settings</h3>
+                        <p>Configuring your system</p>
+                        <a href="#" class="doc-link">View Guide <i class='bx bx-right-arrow-alt'></i></a>
+                    </div>
+                    
+                    <div class="doc-card">
+                        <div class="doc-icon">
+                            <i class='bx bx-bar-chart'></i>
+                        </div>
+                        <h3>Reports & Analytics</h3>
+                        <p>Understanding data and reports</p>
+                        <a href="#" class="doc-link">View Guide <i class='bx bx-right-arrow-alt'></i></a>
+                    </div>
+                    
+                    <div class="doc-card">
+                        <div class="doc-icon">
+                            <i class='bx bx-shield'></i>
+                        </div>
+                        <h3>Security Guide</h3>
+                        <p>Keeping your data secure</p>
+                        <a href="#" class="doc-link">View Guide <i class='bx bx-right-arrow-alt'></i></a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Support Chat Widget -->
+        <div class="chat-widget" id="chatWidget">
+            <div class="chat-header">
+                <h3><i class='bx bx-chat'></i> Live Support</h3>
+                <button class="chat-close" id="closeChatBtn">
+                    <i class='bx bx-x'></i>
+                </button>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="chat-message bot">
+                    <div class="message-avatar">
+                        <i class='bx bx-bot'></i>
+                    </div>
+                    <div class="message-content">
+                        <p>Hello! I'm Meditrip Care Support Bot. How can I help you today?</p>
+                        <small>Just now</small>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Type your message...">
+                <button id="sendChatBtn">
+                    <i class='bx bx-send'></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Create Ticket Modal -->
+        <div class="modal-overlay" id="ticketModal" style="display: none;">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3><i class='bx bx-plus'></i> Create Support Ticket</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <form id="ticketForm">
+                        <div class="form-group">
+                            <label for="ticketSubject">Subject *</label>
+                            <input type="text" id="ticketSubject" placeholder="Brief description of your issue" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ticketCategory">Category *</label>
+                            <select id="ticketCategory" required>
+                                <option value="">Select a category</option>
+                                <option value="technical">Technical Issue</option>
+                                <option value="billing">Billing & Payments</option>
+                                <option value="feature">Feature Request</option>
+                                <option value="bug">Bug Report</option>
+                                <option value="account">Account Issue</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ticketPriority">Priority *</label>
+                            <select id="ticketPriority" required>
+                                <option value="low">Low - General question</option>
+                                <option value="medium" selected>Medium - Minor issue</option>
+                                <option value="high">High - Affecting work</option>
+                                <option value="urgent">Urgent - System down</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ticketDescription">Description *</label>
+                            <textarea id="ticketDescription" rows="5" placeholder="Please describe your issue in detail..." required></textarea>
+                            <small class="form-hint">Include steps to reproduce, screenshots, and error messages if applicable</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ticketAttachments">Attachments</label>
+                            <div class="file-upload">
+                                <input type="file" id="ticketAttachments" multiple accept="image/*,.pdf,.doc,.docx">
+                                <label for="ticketAttachments" class="file-upload-label">
+                                    <i class='bx bx-paperclip'></i> Add Files
+                                </label>
+                                <div class="file-list" id="fileList"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel close-modal">Cancel</button>
+                    <button type="submit" form="ticketForm" class="btn-primary">Submit Ticket</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Emergency Support Modal -->
+        <div class="modal-overlay" id="emergencyModal" style="display: none;">
+            <div class="modal emergency-modal">
+                <div class="modal-header emergency">
+                    <h3><i class='bx bx-sos'></i> Emergency Support</h3>
+                    <button class="close-modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="emergency-alert">
+                        <i class='bx bx-error-circle'></i>
+                        <h4>Critical System Issue</h4>
+                        <p>This is for emergency situations only. Use this if:</p>
+                        <ul>
+                            <li>System is completely down</li>
+                            <li>Critical data loss or corruption</li>
+                            <li>Security breach detected</li>
+                            <li>Multiple users cannot access the system</li>
+                        </ul>
+                    </div>
+                    <div class="emergency-contacts">
+                        <div class="contact-item">
+                            <i class='bx bx-phone'></i>
+                            <div>
+                                <h5>Emergency Hotline</h5>
+                                <p>+1 (888) 123-4567</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class='bx bx-envelope'></i>
+                            <div>
+                                <h5>Emergency Email</h5>
+                                <p>emergency@meditripcare.com</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel close-modal">Cancel</button>
+                    <button class="btn-danger" id="confirmEmergencyBtn">
+                        <i class='bx bx-phone'></i> Call Emergency Support
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        {% include 'user-side/footer.html' %}
+
+    <!-- Scripts -->
+    <script src="{% static 'admin-side/help-n-support.js' %}"></script>
+</body>
+</html>

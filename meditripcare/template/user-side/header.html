@@ -1,0 +1,2746 @@
+{% load static %}
+<link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+        --primary-color: #003249;
+        --secondary-color: #0077b6;
+        --accent-color: #2196F3;
+        --text-color: #333;
+        --light-text: #666;
+        --white: #ffffff;
+        --gray-bg: #f5f7fa;
+        --border-color: #e0e0e0;
+        --hover-color: #0056b3;
+        --dropdown-bg: #ffffff;
+        --dropdown-text: #000000;
+        --dropdown-hover: #f5f5f5;
+        --loading-bg: #f8f9fa;
+        --scroll-top-bg: #003249;
+        --scroll-top-hover: #005b8a;
+        --language-bg: #f8f9fa;
+        --language-border: #e0e0e0;
+        --language-hover: #f0f7ff;
+        --language-selected: #e6f2ff;
+        --success-color: #4CAF50;
+        --error-color: #f44336;
+        --warning-color: #ff9800;
+        --calendar-bg: #ffffff;
+        --calendar-header: #1a73e8;
+        --calendar-today: #1a73e8;
+        --calendar-selected: #1a73e8;
+        --calendar-hover: #f5f5f5;
+        --calendar-disabled: #f0f0f0;
+        --timeslot-bg: #f8f9fa;
+        --timeslot-selected: #1a73e8;
+        --timeslot-hover: #e8f0fe;
+        --mobile-breakpoint: 768px;
+        --tablet-breakpoint: 992px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html {
+        font-size: 16px;
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
+    }
+
+    body {
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+        color: var(--text-color);
+        line-height: 1.6;
+        overflow-x: hidden;
+        min-height: 100vh;
+        width: 100%;
+    }
+
+    /* Loading Screen */
+    .loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        transition: opacity 0.5s ease, visibility 0.5s ease;
+    }
+
+    .loading-screen.hidden {
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .loader-container {
+        text-align: center;
+        color: white;
+        max-width: 500px;
+        padding: 2rem;
+        animation: fadeInUp 0.8s ease;
+    }
+
+    /* Responsive typography for loading screen */
+    @media (max-width: 768px) {
+        .loader-container {
+            max-width: 90%;
+            padding: 1.5rem;
+        }
+        
+        .logo-text {
+            font-size: 2rem !important;
+        }
+        
+        .logo-subtext {
+            font-size: 1rem !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .loader-container {
+            padding: 1rem;
+        }
+        
+        .logo-text {
+            font-size: 1.75rem !important;
+        }
+    }
+
+    .meditrip-logo {
+        margin-bottom: 2.5rem;
+    }
+
+    .logo-circle {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+        border: 3px solid rgba(255, 255, 255, 0.2);
+        animation: pulse 2s infinite;
+    }
+
+    @media (max-width: 768px) {
+        .logo-circle {
+            width: 80px;
+            height: 80px;
+        }
+        
+        .logo-circle i {
+            font-size: 2.5rem !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .logo-circle {
+            width: 70px;
+            height: 70px;
+        }
+    }
+
+    .logo-circle i {
+        font-size: 3rem;
+        color: var(--white);
+    }
+
+    .logo-text {
+        font-size: 2.25rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        color: white;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .logo-subtext {
+        font-size: 1.125rem;
+        color: rgba(255, 255, 255, 0.8);
+        margin-bottom: 2rem;
+    }
+
+    .loader-wrapper {
+        margin: 2rem 0;
+    }
+
+    .loader {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .loader-bar {
+        width: 0.75rem;
+        height: 2.5rem;
+        background: var(--white);
+        animation: loaderAnimation 1.2s ease-in-out infinite;
+        border-radius: 4px;
+    }
+
+    .loader-bar:nth-child(1) { animation-delay: 0s; }
+    .loader-bar:nth-child(2) { animation-delay: 0.2s; }
+    .loader-bar:nth-child(3) { animation-delay: 0.4s; }
+    .loader-bar:nth-child(4) { animation-delay: 0.6s; }
+
+    .loading-text {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-top: 1rem;
+        font-weight: 500;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 0 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            padding: 0 0.75rem;
+        }
+    }
+
+    /* ===== TOP LANGUAGE BAR ===== */
+    .top-language-bar {
+        background: linear-gradient(90deg, #0b1f3b, #0a2a4f);
+        padding: 0.625rem 0;
+        width: 100%;
+    }
+
+    /* Fix for language container positioning */
+    .top-language-bar .container {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        width: 100%;
+    }
+
+    .language-container {
+        margin-left: auto;
+        display: flex !important;
+        align-items: center !important;
+        position: relative;
+    }
+
+    /* Select Language LEFT */
+    .language-header {
+        display: flex !important;
+        align-items: center !important;
+        color: #fff;
+        white-space: nowrap;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    /* Button LEFT */
+    .current-language-display {
+        display: flex !important;
+        align-items: center !important;
+        white-space: nowrap;
+    }
+
+    /* ===== IMPROVED DROPDOWN POSITIONING ===== */
+    .language-selector {
+        position: relative;
+    }
+
+    .current-language-display {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #fff;
+        cursor: pointer;
+        padding: 0.5rem 0.875rem;
+        border-radius: 2rem;
+        border: 1px solid rgba(255,255,255,0.3);
+        background: transparent;
+        transition: all 0.3s ease;
+        font-size: 0.875rem;
+    }
+
+    .current-language-display:hover {
+        background: rgba(255,255,255,0.1);
+    }
+
+    .dropdown-arrow {
+        font-size: 0.75rem;
+        transition: transform 0.3s ease;
+    }
+
+    /* ===== FIXED DROPDOWN FOR ALL SCREENS ===== */
+    .language-dropdown {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        left: auto;
+        width: 320px;
+        max-width: 90vw;
+        background: #fff;
+        border-radius: 0.75rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        overflow: hidden;
+        display: none;
+        z-index: 1002;
+        margin-top: 0.5rem;
+    }
+    
+    .language-dropdown.active {
+        display: block;
+        animation: fadeInDown 0.3s ease;
+    }
+
+    /* Center dropdown on very small screens */
+    @media (max-width: 576px) {
+        .language-dropdown {
+            position: fixed;
+            top: 50% !important;
+            left: 50% !important;
+            right: auto !important;
+            transform: translate(-50%, -50%) scale(0.95);
+            width: 90vw !important;
+            max-width: 320px;
+            margin-top: 0;
+        }
+        
+        .language-dropdown.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+    }
+
+    /* Adjust for tablet screens */
+    @media (min-width: 577px) and (max-width: 768px) {
+        .language-dropdown {
+            width: 280px;
+            right: 0;
+            left: auto;
+        }
+    }
+
+    /* Search input */
+    .language-search-container {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem;
+        border-bottom: 1px solid #eee;
+        position: relative;
+    }
+
+    .language-search-input {
+        width: 100%;
+        border: none;
+        outline: none;
+        font-size: 0.875rem;
+        padding-left: 2rem;
+        padding-right: 2rem;
+        background: #f8f9fa;
+        border-radius: 0.5rem;
+        height: 2.5rem;
+    }
+
+    /* Language list */
+    .language-dropdown ul li {
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+    }
+
+    .language-dropdown ul li:hover {
+        background: #f2f6ff;
+    }
+
+    /* Selected language */
+    .language-dropdown ul li.active {
+        background: #eaf2ff;
+        font-weight: 600;
+    }
+
+    /* Responsive adjustments for language selector */
+    @media (max-width: 768px) {
+        .language-header {
+            display: none !important;
+        }
+        
+        .current-language-display {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.8rem;
+        }
+        
+        .language-flag {
+            font-size: 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .top-language-bar {
+            padding: 0.5rem 0;
+        }
+        
+        .current-language-display {
+            padding: 0.35rem 0.625rem;
+        }
+        
+        .language-name-display {
+            font-size: 0.75rem;
+        }
+    }
+
+    .language-flag {
+        font-size: 1.125rem;
+    }
+
+    .current-language-display.active .dropdown-arrow {
+        transform: rotate(180deg);
+    }
+
+    /* Improved Dropdown Styling */
+    .language-search-container {
+        position: relative;
+        padding: 1rem;
+        border-bottom: 1px solid var(--language-border);
+        background: var(--language-bg);
+        border-radius: 0.75rem 0.75rem 0 0;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 1.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--light-text);
+        pointer-events: none;
+        font-size: 0.875rem;
+    }
+
+    .language-search-input:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 2px rgba(0, 50, 73, 0.1);
+    }
+
+    .clear-search-btn {
+        position: absolute;
+        right: 1.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--light-text);
+        cursor: pointer;
+        padding: 0.25rem;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        font-size: 0.875rem;
+    }
+
+    .clear-search-btn:hover {
+        background: var(--language-hover);
+        color: var(--text-color);
+    }
+
+    .clear-search-btn.active {
+        display: flex;
+    }
+
+    /* Language List Container */
+    .language-list-container {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 18.75rem;
+    }
+
+    .language-list {
+        padding: 0.625rem 0;
+    }
+
+    .language-group {
+        margin-bottom: 0.625rem;
+    }
+
+    .language-group:last-child {
+        margin-bottom: 0;
+    }
+
+    .language-group-title {
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--light-text);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: var(--language-bg);
+        position: sticky;
+        top: 0;
+        z-index: 1;
+    }
+
+    .language-items {
+        padding: 0.3125rem 0;
+    }
+
+    .language-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.625rem 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .language-item:hover {
+        background: var(--language-hover);
+    }
+
+    .language-item.selected {
+        background: var(--language-selected);
+    }
+
+    .language-item-name {
+        flex: 1;
+        font-size: 0.875rem;
+        color: var(--text-color);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .check-icon {
+        color: var(--primary-color);
+        font-size: 0.75rem;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        flex-shrink: 0;
+    }
+
+    .language-item.selected .check-icon {
+        opacity: 1;
+    }
+
+    /* No Results */
+    .no-results {
+        padding: 2rem 1.25rem;
+        text-align: center;
+        display: none;
+    }
+
+    .no-results.active {
+        display: block;
+    }
+
+    .no-results i {
+        font-size: 2rem;
+        color: var(--light-text);
+        margin-bottom: 0.625rem;
+    }
+
+    .no-results p {
+        color: var(--text-color);
+        font-weight: 500;
+        margin-bottom: 0.3125rem;
+    }
+
+    .no-results small {
+        color: var(--light-text);
+        font-size: 0.75rem;
+    }
+
+    /* Main Header */
+    .main-header {
+        background-color: var(--white);
+        padding: 0.9375rem 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        width: 100%;
+        margin: 0;
+        border: none;
+    }
+
+    /* Logo Section */
+    .logo-section {
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+    }
+
+    .logo {
+        height: 3.125rem;
+        width: auto;
+        max-width: 12.5rem;
+        object-fit: contain;
+    }
+
+    .tagline {
+        font-size: 0.75rem;
+        color: var(--light-text);
+        margin-top: 0.125rem;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    /* Navigation */
+    .main-nav {
+        flex-grow: 1;
+        margin: 0 2.5rem;
+        position: relative;
+    }
+
+    @media (max-width: 992px) {
+        .main-nav {
+            margin: 0 1.25rem;
+        }
+    }
+
+    .nav-list {
+        display: flex;
+        list-style: none;
+        gap: 1.875rem;
+        margin: 0;
+        padding: 0;
+    }
+
+    @media (max-width: 1100px) {
+        .nav-list {
+            gap: 1.25rem;
+        }
+    }
+
+    .nav-link {
+        text-decoration: none;
+        color: var(--text-color);
+        font-weight: 600;
+        font-size: 1rem;
+        padding: 0.3125rem 0;
+        position: relative;
+        transition: color 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.3125rem;
+        white-space: nowrap;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+        color: var(--primary-color);
+    }
+
+    .nav-link.active::after {
+        content: '';
+        position: absolute;
+        bottom: -0.3125rem;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background-color: var(--secondary-color);
+    }
+
+    .dropdown-icon {
+        font-size: 0.75rem;
+        transition: transform 0.3s ease;
+    }
+
+    /* Dropdown */
+    .dropdown {
+        position: relative;
+    }
+
+    .dropdown:hover .dropdown-icon {
+        transform: rotate(180deg);
+    }
+
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background-color: var(--dropdown-bg);
+        min-width: 13.75rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        border-radius: 0.5rem;
+        padding: 0.625rem 0;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(0.625rem);
+        transition: all 0.3s ease;
+        z-index: 100;
+        border: 1px solid var(--border-color);
+    }
+
+    .dropdown:hover .dropdown-menu {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .dropdown-menu li {
+        list-style: none;
+        position: relative;
+    }
+
+    .dropdown-link {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.625rem 1.25rem;
+        color: var(--dropdown-text);
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.875rem;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .dropdown-link:hover {
+        background-color: var(--dropdown-hover);
+        color: var(--primary-color);
+        padding-left: 1.5625rem;
+    }
+
+    /* Mobile Menu Button */
+    .mobile-menu-btn {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-color);
+        cursor: pointer;
+        padding: 0.3125rem;
+        margin-left: 0.9375rem;
+        flex-shrink: 0;
+        min-width: 44px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        transition: color 0.3s;
+    }
+
+    .mobile-menu-btn:hover {
+        color: var(--primary-color);
+    }
+
+    /* Header Actions */
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    .search-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 0.75rem;
+        color: var(--light-text);
+        font-size: 1rem;
+    }
+
+    .search-box input {
+        padding: 0.625rem 0.9375rem 0.625rem 2.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        width: 15.625rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-box input:focus {
+        outline: none;
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 3px rgba(255, 0, 0, 0.1);
+    }
+
+    .appointment-btn {
+        background-color: var(--secondary-color);
+        color: var(--white);
+        border: none;
+        padding: 0.625rem 1.25rem;
+        border-radius: 0.25rem;
+        font-weight: 600;
+        font-size: 0.875rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .appointment-btn:hover {
+        background-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(255, 0, 0, 0.2);
+    }
+
+    /* Animations */
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.1);
+        }
+        70% {
+            transform: scale(1.05);
+            box-shadow: 0 0 0 1.25rem rgba(255, 255, 255, 0);
+        }
+        100% {
+            transform: scale(1);
+            box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+        }
+    }
+
+    @keyframes loaderAnimation {
+        0%, 40%, 100% {
+            transform: scaleY(0.4);
+        }
+        20% {
+            transform: scaleY(1);
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(1.875rem);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-0.625rem);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ========== RESPONSIVE DESIGN IMPROVEMENTS ========== */
+
+    /* Tablet and Below */
+    @media (max-width: 992px) {
+        .container {
+            flex-wrap: wrap;
+        }
+        
+        .logo-section {
+            order: 1;
+            flex: 1;
+        }
+        
+        .header-actions {
+            order: 2;
+            margin-left: auto;
+        }
+        
+        .mobile-menu-btn {
+            order: 3;
+            display: flex;
+        }
+        
+        .main-nav {
+            order: 4;
+            width: 100%;
+            margin: 1.25rem 0 0 0;
+            display: block;
+        }
+        
+        .nav-list {
+            display: none;
+            flex-direction: column;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: var(--white);
+            padding: 1.25rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 0.5rem;
+            z-index: 1000;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .nav-list.active {
+            display: flex;
+        }
+        
+        .nav-list li {
+            width: 100%;
+        }
+        
+        .nav-link {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+            width: 100%;
+            justify-content: space-between;
+        }
+        
+        .nav-link:last-child {
+            border-bottom: none;
+        }
+        
+        /* Dropdown menu for mobile */
+        .dropdown-menu {
+            position: static;
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            box-shadow: none;
+            border: none;
+            padding-left: 1.25rem;
+            display: none;
+            margin-top: 0.625rem;
+            width: 100%;
+            max-height: none;
+        }
+        
+        .dropdown:hover .dropdown-menu {
+            display: none;
+        }
+        
+        .dropdown.active .dropdown-menu {
+            display: block;
+        }
+        
+        .dropdown-submenu .submenu {
+            position: static;
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            padding-left: 1.25rem;
+            display: none;
+        }
+        
+        .search-box input {
+            width: 12.5rem;
+        }
+    }
+
+    /* Mobile Landscape and Below */
+    @media (max-width: 768px) {
+        .container {
+            justify-content: space-between;
+        }
+        
+        .logo {
+            height: 2.5rem;
+            max-width: 10rem;
+        }
+        
+        .header-actions {
+            width: auto;
+            margin-top: 0;
+            gap: 0.9375rem;
+        }
+        
+        .search-box {
+            width: auto;
+        }
+        
+        .search-box input {
+            width: 10rem;
+            padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+        }
+        
+        .appointment-btn {
+            padding: 0.5rem 0.9375rem;
+            font-size: 0.8125rem;
+        }
+        
+        .tagline {
+            font-size: 0.6875rem;
+        }
+    }
+
+    /* Small Mobile */
+    @media (max-width: 576px) {
+        .container {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.9375rem;
+        }
+        
+        .logo-section {
+            order: 1;
+            text-align: center;
+            width: 100%;
+        }
+        
+        .header-actions {
+            order: 2;
+            width: 100%;
+            justify-content: center;
+            gap: 0.625rem;
+        }
+        
+        .mobile-menu-btn {
+            order: 3;
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .main-nav {
+            order: 4;
+            margin-top: 0.9375rem;
+        }
+        
+        .search-box {
+            width: 100%;
+        }
+        
+        .search-box input {
+            width: 100%;
+        }
+        
+        .logo {
+            height: 2.25rem;
+            max-width: 9rem;
+        }
+        
+        .nav-list {
+            position: fixed;
+            top: 0;
+            left: -100%;
+            width: 85%;
+            height: 100vh;
+            background: var(--white);
+            padding: 4rem 1.5rem 2rem;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+            transition: left 0.3s ease;
+            z-index: 1001;
+            overflow-y: auto;
+        }
+        
+        .nav-list.active {
+            left: 0;
+        }
+        
+        /* Close button for mobile menu */
+        .nav-list::after {
+            content: '✕';
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            font-size: 1.5rem;
+            color: var(--text-color);
+            cursor: pointer;
+            z-index: 1002;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-list::after:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+    }
+
+    /* Extra Small Mobile */
+    @media (max-width: 480px) {
+        .container {
+            padding: 0 0.5rem;
+        }
+        
+        .logo {
+            height: 2rem;
+            max-width: 8rem;
+        }
+        
+        .header-actions {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .search-box input {
+            width: 100%;
+        }
+        
+        .appointment-btn {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .language-dropdown {
+            width: 95vw;
+            max-width: 300px;
+        }
+        
+        .language-item-name {
+            font-size: 0.8125rem;
+        }
+        
+        .tagline {
+            font-size: 0.625rem;
+        }
+    }
+
+    /* Mobile menu overlay */
+    .mobile-menu-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        display: none;
+    }
+
+    /* Large Desktop */
+    @media (min-width: 1400px) {
+        .container {
+            max-width: 1320px;
+        }
+    }
+
+    /* High DPI Screens */
+    @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+        .logo {
+            height: 3.5rem;
+        }
+    }
+
+    /* Print Styles */
+    @media print {
+        .loading-screen,
+        .top-language-bar,
+        .mobile-menu-btn,
+        .search-box,
+        .appointment-btn {
+            display: none !important;
+        }
+        
+        .main-header {
+            position: static;
+            box-shadow: none;
+        }
+    }
+
+    /* Accessibility Improvements */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+
+    /* Touch Device Optimizations */
+    @media (hover: none) and (pointer: coarse) {
+        .dropdown:hover .dropdown-menu {
+            opacity: 0;
+            visibility: hidden;
+        }
+        
+        .nav-link,
+        .dropdown-link,
+        .language-item {
+            min-height: 44px;
+        }
+        
+        .mobile-menu-btn {
+            min-width: 44px;
+            min-height: 44px;
+        }
+        
+        .current-language-display {
+            min-height: 36px;
+        }
+    }
+
+    /* ================= ENHANCED HEADER SEARCH ================= */
+    .search-box {
+        position: relative;
+        width: 300px;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 10px 15px 10px 40px;
+        border: 1px solid var(--border-color);
+        border-radius: 25px;
+        font-size: 0.9rem;
+        outline: none;
+        transition: all 0.3s ease;
+        background: #f8f9fa;
+    }
+
+    .search-box input:focus {
+        background: white;
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1);
+        width: 350px;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--light-text);
+        font-size: 1rem;
+        pointer-events: none;
+    }
+
+    /* Live Search Results Dropdown */
+    .live-search-results {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        z-index: 1001;
+        margin-top: 5px;
+        max-height: 400px;
+        overflow-y: auto;
+        display: none;
+        border: 1px solid var(--border-color);
+    }
+
+    .live-search-results.active {
+        display: block;
+        animation: fadeInDown 0.3s ease;
+    }
+
+    .live-results-container {
+        padding: 10px 0;
+    }
+
+    .live-results-header {
+        padding: 10px 15px;
+        font-weight: 600;
+        color: var(--text-color);
+        border-bottom: 1px solid var(--border-color);
+        background: #f9f9f9;
+        font-size: 0.85rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .live-results-count {
+        font-weight: normal;
+        font-size: 0.8rem;
+        color: var(--light-text);
+    }
+
+    .live-result-section {
+        padding: 5px 0;
+    }
+
+    .live-result-section-title {
+        padding: 8px 15px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--light-text);
+        background: #f5f5f5;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .live-result-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 15px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+        border-bottom: 1px solid #f0f0f0;
+    }
+
+    .live-result-item:last-child {
+        border-bottom: none;
+    }
+
+    .live-result-item:hover {
+        background: #f5f8ff;
+    }
+
+    .live-result-item.doctor:hover {
+        background: #f0f7ff;
+    }
+
+    .live-result-item.hospital:hover {
+        background: #f0fff0;
+    }
+
+    .live-result-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 12px;
+        flex-shrink: 0;
+        font-size: 0.9rem;
+    }
+
+    .live-result-icon.doctor {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .live-result-icon.hospital {
+        background: #e8f5e8;
+        color: #2e7d32;
+    }
+
+    .live-result-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .live-result-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-color);
+        margin-bottom: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .live-result-details {
+        font-size: 0.8rem;
+        color: var(--light-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .live-result-type {
+        display: inline-block;
+        font-size: 0.7rem;
+        padding: 2px 8px;
+        border-radius: 12px;
+        margin-right: 5px;
+        font-weight: 500;
+    }
+
+    .live-result-type.doctor {
+        background: #e3f2fd;
+        color: #1976d2;
+    }
+
+    .live-result-type.hospital {
+        background: #e8f5e8;
+        color: #2e7d32;
+    }
+
+    .no-live-results {
+        padding: 30px 20px;
+        text-align: center;
+        color: var(--light-text);
+        font-size: 0.9rem;
+    }
+
+    .no-live-results i {
+        font-size: 2rem;
+        color: #ddd;
+        margin-bottom: 10px;
+        display: block;
+    }
+
+    .view-all-results {
+        display: block;
+        text-align: center;
+        padding: 12px;
+        color: var(--secondary-color);
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        border-top: 1px solid var(--border-color);
+        background: #f9f9f9;
+        transition: background 0.3s;
+    }
+
+    .view-all-results:hover {
+        background: #f0f5ff;
+    }
+
+    /* Loading indicator */
+    .search-loading {
+        text-align: center;
+        padding: 20px;
+        color: var(--light-text);
+        font-size: 0.9rem;
+    }
+
+    .search-loading i {
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    /* Responsive styles for search */
+    @media (max-width: 768px) {
+        .search-box {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .search-box input {
+            width: 100%;
+        }
+
+        .search-box input:focus {
+            width: 100%;
+        }
+
+        .live-search-results {
+            position: fixed;
+            top: 120px;
+            left: 20px;
+            right: 20px;
+            max-height: 60vh;
+            z-index: 1002;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .live-search-results {
+            left: 10px;
+            right: 10px;
+        }
+    }
+</style>
+
+<!-- Loading Screen -->
+<div class="loading-screen" id="loadingScreen">
+    <div class="loader-container">
+        <div class="meditrip-logo">
+            <div class="logo-circle">
+                <i class="fas fa-heartbeat"></i>
+            </div>
+            <h1 class="logo-text">Meditrip Care</h1>
+            <p class="logo-subtext">मेडिट्रिप केयर</p>
+        </div>
+        
+        <div class="loader-wrapper">
+            <div class="loader">
+                <div class="loader-bar"></div>
+                <div class="loader-bar"></div>
+                <div class="loader-bar"></div>
+                <div class="loader-bar"></div>
+            </div>
+            <div class="loading-text">Loading your healthcare journey...</div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Language Bar -->
+<div class="top-language-bar">
+    <div class="container">
+        <div class="language-container">
+            <div class="language-header">
+                <i class="fas fa-globe language-icon"></i>
+                <span class="language-label">Select Language</span>
+            </div>
+            
+            <div class="language-selector">
+                <div class="current-language-display" id="languageToggleBtn">
+                    <span class="language-flag">🇺🇸</span>
+                    <span class="language-name-display" id="currentLanguage">English</span>
+                    <i class="fas fa-chevron-down dropdown-arrow"></i>
+                </div>
+                
+                <!-- Language Dropdown with Search -->
+                <div class="language-dropdown" id="languageDropdown">
+                    <div class="language-search-container">
+                        <div class="search-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="languageSearchInput" 
+                            placeholder="Search language..." 
+                            class="language-search-input"
+                        >
+                        <button class="clear-search-btn" id="clearLanguageSearch" title="Clear search">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="language-list-container">
+                        <div class="language-list" id="languageList">
+                            <!-- Popular Languages -->
+                            <div class="language-group">
+                                <div class="language-group-title">Popular Languages</div>
+                                <div class="language-items">
+                                    <div class="language-item selected" data-value="en">
+                                        <span class="language-flag">🇺🇸</span>
+                                        <span class="language-item-name">English</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="hi">
+                                        <span class="language-flag">🇮🇳</span>
+                                        <span class="language-item-name">हिन्दी (Hindi)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="es">
+                                        <span class="language-flag">🇪🇸</span>
+                                        <span class="language-item-name">Español (Spanish)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="fr">
+                                        <span class="language-flag">🇫🇷</span>
+                                        <span class="language-item-name">Français (French)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ar">
+                                        <span class="language-flag">🇸🇦</span>
+                                        <span class="language-item-name">العربية (Arabic)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="zh">
+                                        <span class="language-flag">🇨🇳</span>
+                                        <span class="language-item-name">中文 (Chinese)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- All Languages -->
+                            <div class="language-group">
+                                <div class="language-group-title">All Languages</div>
+                                <div class="language-items">
+                                    <!-- ... all language items ... -->
+                                    <div class="language-item" data-value="af">
+                                        <span class="language-flag">🇿🇦</span>
+                                        <span class="language-item-name">Afrikaans</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="sq">
+                                        <span class="language-flag">🇦🇱</span>
+                                        <span class="language-item-name">Shqip (Albanian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="am">
+                                        <span class="language-flag">🇪🇹</span>
+                                        <span class="language-item-name">አማርኛ (Amharic)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="hy">
+                                        <span class="language-flag">🇦🇲</span>
+                                        <span class="language-item-name">Հայերեն (Armenian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="az">
+                                        <span class="language-flag">🇦🇿</span>
+                                        <span class="language-item-name">Azərbaycan (Azerbaijani)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="bn">
+                                        <span class="language-flag">🇧🇩</span>
+                                        <span class="language-item-name">বাংলা (Bengali)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="bs">
+                                        <span class="language-flag">🇧🇦</span>
+                                        <span class="language-item-name">Bosanski (Bosnian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="bg">
+                                        <span class="language-flag">🇧🇬</span>
+                                        <span class="language-item-name">Български (Bulgarian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="my">
+                                        <span class="language-flag">🇲🇲</span>
+                                        <span class="language-item-name">မြန်မာ (Burmese)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ca">
+                                        <span class="language-flag">🇪🇸</span>
+                                        <span class="language-item-name">Català (Catalan)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="hr">
+                                        <span class="language-flag">🇭🇷</span>
+                                        <span class="language-item-name">Hrvatski (Croatian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="cs">
+                                        <span class="language-flag">🇨🇿</span>
+                                        <span class="language-item-name">Čeština (Czech)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="da">
+                                        <span class="language-flag">🇩🇰</span>
+                                        <span class="language-item-name">Dansk (Danish)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="nl">
+                                        <span class="language-flag">🇳🇱</span>
+                                        <span class="language-item-name">Nederlands (Dutch)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="et">
+                                        <span class="language-flag">🇪🇪</span>
+                                        <span class="language-item-name">Eesti (Estonian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="fi">
+                                        <span class="language-flag">🇫🇮</span>
+                                        <span class="language-item-name">Suomi (Finnish)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="de">
+                                        <span class="language-flag">🇩🇪</span>
+                                        <span class="language-item-name">Deutsch (German)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="el">
+                                        <span class="language-flag">🇬🇷</span>
+                                        <span class="language-item-name">Ελληνικά (Greek)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="gu">
+                                        <span class="language-flag">🇮🇳</span>
+                                        <span class="language-item-name">ગુજરાતી (Gujarati)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="he">
+                                        <span class="language-flag">🇮🇱</span>
+                                        <span class="language-item-name">עברית (Hebrew)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="hu">
+                                        <span class="language-flag">🇭🇺</span>
+                                        <span class="language-item-name">Magyar (Hungarian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="is">
+                                        <span class="language-flag">🇮🇸</span>
+                                        <span class="language-item-name">Íslenska (Icelandic)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="id">
+                                        <span class="language-flag">🇮🇩</span>
+                                        <span class="language-item-name">Bahasa Indonesia</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ga">
+                                        <span class="language-flag">🇮🇪</span>
+                                        <span class="language-item-name">Gaeilge (Irish)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="it">
+                                        <span class="language-flag">🇮🇹</span>
+                                        <span class="language-item-name">Italiano (Italian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ja">
+                                        <span class="language-flag">🇯🇵</span>
+                                        <span class="language-item-name">日本語 (Japanese)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="kn">
+                                        <span class="language-flag">🇮🇳</span>
+                                        <span class="language-item-name">ಕನ್ನಡ (Kannada)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="kk">
+                                        <span class="language-flag">🇰🇿</span>
+                                        <span class="language-item-name">Қазақ (Kazakh)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ko">
+                                        <span class="language-flag">🇰🇷</span>
+                                        <span class="language-item-name">한국어 (Korean)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="lv">
+                                        <span class="language-flag">🇱🇻</span>
+                                        <span class="language-item-name">Latviešu (Latvian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="lt">
+                                        <span class="language-flag">🇱🇹</span>
+                                        <span class="language-item-name">Lietuvių (Lithuanian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="mk">
+                                        <span class="language-flag">🇲🇰</span>
+                                        <span class="language-item-name">Македонски (Macedonian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ms">
+                                        <span class="language-flag">🇲🇾</span>
+                                        <span class="language-item-name">Bahasa Melayu (Malay)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ml">
+                                        <span class="language-flag">🇮🇳</span>
+                                        <span class="language-item-name">മലയാളം (Malayalam)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="mr">
+                                        <span class="language-flag">🇮🇳</span>
+                                        <span class="language-item-name">मराठी (Marathi)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ne">
+                                        <span class="language-flag">🇳🇵</span>
+                                        <span class="language-item-name">नेपाली (Nepali)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="no">
+                                        <span class="language-flag">🇳🇴</span>
+                                        <span class="language-item-name">Norsk (Norwegian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="fa">
+                                        <span class="language-flag">🇮🇷</span>
+                                        <span class="language-item-name">فارسی (Persian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="pl">
+                                        <span class="language-flag">🇵🇱</span>
+                                        <span class="language-item-name">Polski (Polish)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="pt">
+                                        <span class="language-flag">🇵🇹</span>
+                                        <span class="language-item-name">Português (Portuguese)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="pa">
+                                        <span class="language-flag">🇮🇳</span>
+                                        <span class="language-item-name">ਪੰਜਾਬੀ (Punjabi)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ro">
+                                        <span class="language-flag">🇷🇴</span>
+                                        <span class="language-item-name">Română (Romanian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ru">
+                                        <span class="language-flag">🇷🇺</span>
+                                        <span class="language-item-name">Русский (Russian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="sr">
+                                        <span class="language-flag">🇷🇸</span>
+                                        <span class="language-item-name">Српски (Serbian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="sk">
+                                        <span class="language-flag">🇸🇰</span>
+                                        <span class="language-item-name">Slovenčina (Slovak)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="sl">
+                                        <span class="language-flag">🇸🇮</span>
+                                        <span class="language-item-name">Slovenščina (Slovenian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="so">
+                                        <span class="language-flag">🇸🇴</span>
+                                        <span class="language-item-name">Soomaali (Somali)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="sv">
+                                        <span class="language-flag">🇸🇪</span>
+                                        <span class="language-item-name">Svenska (Swedish)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="tl">
+                                        <span class="language-flag">🇵🇭</span>
+                                        <span class="language-item-name">Tagalog (Filipino)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ta">
+                                        <span class="language-flag">🇮🇳</span>
+                                        <span class="language-item-name">தமிழ் (Tamil)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="te">
+                                        <span class="language-flag">🇮🇳</span>
+                                        <span class="language-item-name">తెలుగు (Telugu)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="th">
+                                        <span class="language-flag">🇹🇭</span>
+                                        <span class="language-item-name">ไทย (Thai)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="tr">
+                                        <span class="language-flag">🇹🇷</span>
+                                        <span class="language-item-name">Türkçe (Turkish)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="uk">
+                                        <span class="language-flag">🇺🇦</span>
+                                        <span class="language-item-name">Українська (Ukrainian)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="ur">
+                                        <span class="language-flag">🇵🇰</span>
+                                        <span class="language-item-name">اردو (Urdu)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="uz">
+                                        <span class="language-flag">🇺🇿</span>
+                                        <span class="language-item-name">O'zbek (Uzbek)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="vi">
+                                        <span class="language-flag">🇻🇳</span>
+                                        <span class="language-item-name">Tiếng Việt (Vietnamese)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="cy">
+                                        <span class="language-flag">🏴󠁧󠁢󠁷󠁬󠁳󠁿</span>
+                                        <span class="language-item-name">Cymraeg (Welsh)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                    <div class="language-item" data-value="zu">
+                                        <span class="language-flag">🇿🇦</span>
+                                        <span class="language-item-name">isiZulu (Zulu)</span>
+                                        <i class="fas fa-check check-icon"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="no-results" id="noResults">
+                            <i class="fas fa-search"></i>
+                            <p>No languages found</p>
+                            <small>Try different keywords</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Header -->
+<header class="main-header">
+    <div class="container">
+        <!-- Logo and Tagline -->
+        <div class="logo-section">
+            <img src="{% static 'images/logo.png' %}" alt="Indiamedtrip.com" class="logo">
+        </div>
+
+        <!-- Navigation Menu -->
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li><a href="{% url 'home' %}" class="nav-link">Home</a></li>
+                <li class="dropdown" id="aboutDropdown">
+                    <a href="{% url 'about' %}" class="nav-link">
+                        About <i class="fas fa-chevron-down dropdown-icon"></i>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a href="{% url 'services' %}" class="dropdown-link">Services</a></li>
+                        <li><a href="{% url 'about' %}" class="dropdown-link">About Us</a></li>
+                        <li><a href="{% url 'testimonials' %}" class="dropdown-link">Testimonials</a></li>
+                    </ul>
+                </li>
+                <li><a href="{% url 'hospital' %}" class="nav-link">Hospitals</a></li>
+                <li><a href="{% url 'doctors' %}" class="nav-link">Doctors</a></li>
+                <li><a href="{% url 'blog' %}" class="nav-link">Our Blogs</a></li>
+                <li><a href="{% url 'contact' %}" class="nav-link">Contact Us</a></li>
+            </ul>
+            
+            <button class="mobile-menu-btn">
+                <i class="fas fa-bars"></i>
+            </button>
+        </nav>
+
+        <!-- Enhanced Search Section -->
+        <div class="header-actions">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="globalSearchInput" placeholder="Search doctors, hospitals, specialties...">
+                
+                <!-- Live Search Results -->
+                <div class="live-search-results" id="globalSearchResults">
+                    <div class="live-results-container" id="searchResultsContainer">
+                        <!-- Results will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<script>
+    // Loading Screen Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const loadingScreen = document.getElementById('loadingScreen');
+        
+        // Simulate loading time (2-3 seconds)
+        setTimeout(function() {
+            // Hide loading screen
+            loadingScreen.classList.add('hidden');
+            
+            // Show main content with fade in
+            setTimeout(function() {
+                loadingScreen.style.display = 'none';
+            }, 500);
+        }, 2500); // 2.5 second loading time
+        
+        // Language selector functionality
+        const languageToggleBtn = document.getElementById('languageToggleBtn');
+        const languageDropdown = document.getElementById('languageDropdown');
+        const currentLanguage = document.getElementById('currentLanguage');
+        const languageSearchInput = document.getElementById('languageSearchInput');
+        const clearLanguageSearch = document.getElementById('clearLanguageSearch');
+        const languageItems = document.querySelectorAll('.language-item');
+        const languageList = document.getElementById('languageList');
+        const noResults = document.getElementById('noResults');
+
+        // Global Search Functionality
+        const globalSearchInput = document.getElementById('globalSearchInput');
+        const globalSearchResults = document.getElementById('globalSearchResults');
+        const searchResultsContainer = document.getElementById('searchResultsContainer');
+        let searchTimeout = null;
+        let currentSearchTerm = '';
+        
+        if (globalSearchInput) {
+            // Focus on search input
+            globalSearchInput.focus();
+            
+            // Live search as user types
+            globalSearchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                currentSearchTerm = this.value.trim();
+                
+                if (currentSearchTerm.length >= 2) {
+                    searchTimeout = setTimeout(() => {
+                        performGlobalSearch(currentSearchTerm);
+                    }, 300);
+                    
+                    // Show loading state
+                    showSearchLoading();
+                } else {
+                    hideSearchResults();
+                }
+            });
+            
+            // Handle Enter key
+            globalSearchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && currentSearchTerm) {
+                    e.preventDefault();
+                    navigateToSearchResults(currentSearchTerm);
+                }
+            });
+            
+            // Close search results when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!globalSearchInput.contains(e.target) && !globalSearchResults.contains(e.target)) {
+                    hideSearchResults();
+                }
+            });
+            
+            // Keep results open when clicking inside
+            globalSearchResults.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        }
+        
+        // Function to show loading state
+        function showSearchLoading() {
+            searchResultsContainer.innerHTML = `
+                <div class="search-loading">
+                    <i class="fas fa-spinner"></i> Searching...
+                </div>
+            `;
+            globalSearchResults.classList.add('active');
+        }
+        
+        // Function to hide search results
+        function hideSearchResults() {
+            globalSearchResults.classList.remove('active');
+        }
+        
+        // Function to perform global search
+        async function performGlobalSearch(searchTerm) {
+            if (searchTerm.length < 2) {
+                hideSearchResults();
+                return;
+            }
+            
+            try {
+                // Search both doctors and hospitals simultaneously
+                const [doctorsResponse, hospitalsResponse] = await Promise.all([
+                    fetch(`/api/doctors/search/?q=${encodeURIComponent(searchTerm)}`),
+                    fetch(`/api/hospitals/search/?q=${encodeURIComponent(searchTerm)}`)
+                ]);
+                
+                const doctorsData = await doctorsResponse.json();
+                const hospitalsData = await hospitalsResponse.json();
+                
+                // Check if both API calls were successful
+                if (!doctorsData.success || !hospitalsData.success) {
+                    throw new Error('Search failed');
+                }
+                
+                const doctors = doctorsData.doctors || [];
+                const hospitals = hospitalsData.hospitals || [];
+                
+                // Display combined results
+                displayCombinedSearchResults(searchTerm, doctors, hospitals);
+                
+            } catch (error) {
+                console.error('Search error:', error);
+                showSearchError();
+            }
+        }
+        
+        // Function to display combined search results
+        function displayCombinedSearchResults(searchTerm, doctors, hospitals) {
+            const totalResults = doctors.length + hospitals.length;
+            
+            if (totalResults === 0) {
+                searchResultsContainer.innerHTML = `
+                    <div class="no-live-results">
+                        <i class="fas fa-search"></i>
+                        <p>No results found for "${searchTerm}"</p>
+                        <small>Try different keywords</small>
+                    </div>
+                `;
+                globalSearchResults.classList.add('active');
+                return;
+            }
+            
+            let html = `
+                <div class="live-results-header">
+                    <span>Search Results</span>
+                    <span class="live-results-count">${totalResults} found</span>
+                </div>
+            `;
+            
+            // Display doctors section if there are any
+            if (doctors.length > 0) {
+                html += `
+                    <div class="live-result-section">
+                        <div class="live-result-section-title">
+                            <i class="fas fa-user-md"></i> Doctors (${doctors.length})
+                        </div>
+                `;
+                
+                // Limit to 5 doctors in dropdown
+                doctors.slice(0, 5).forEach(doctor => {
+                    html += `
+                        <div class="live-result-item doctor" data-id="${doctor.id}" data-type="doctor">
+                            <div class="live-result-icon doctor">
+                                <i class="fas fa-user-md"></i>
+                            </div>
+                            <div class="live-result-content">
+                                <div class="live-result-name">${doctor.name}</div>
+                                <div class="live-result-details">
+                                    <span class="live-result-type doctor">Doctor</span>
+                                    ${doctor.title ? doctor.title.replace(/<br>/g, ' ').substring(0, 40) + (doctor.title.length > 40 ? '...' : '') : 'Specialist'}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            }
+            
+            // Display hospitals section if there are any
+            if (hospitals.length > 0) {
+                html += `
+                    <div class="live-result-section">
+                        <div class="live-result-section-title">
+                            <i class="fas fa-hospital"></i> Hospitals (${hospitals.length})
+                        </div>
+                `;
+                
+                // Limit to 5 hospitals in dropdown
+                hospitals.slice(0, 5).forEach(hospital => {
+                    html += `
+                        <div class="live-result-item hospital" data-id="${hospital.id}" data-type="hospital">
+                            <div class="live-result-icon hospital">
+                                <i class="fas fa-hospital"></i>
+                            </div>
+                            <div class="live-result-content">
+                                <div class="live-result-name">${hospital.name}</div>
+                                <div class="live-result-details">
+                                    <span class="live-result-type hospital">Hospital</span>
+                                    ${hospital.description ? hospital.description.substring(0, 50) + (hospital.description.length > 50 ? '...' : '') : ''}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+            }
+            
+            // Add "View All" button if there are more results
+            if (totalResults > 10) {
+                html += `
+                    <div class="view-all-results" onclick="navigateToSearchResults('${searchTerm.replace(/'/g, "\\'")}')">
+                        View all ${totalResults} results for "${searchTerm}"
+                    </div>
+                `;
+            }
+            
+            searchResultsContainer.innerHTML = html;
+            globalSearchResults.classList.add('active');
+            
+            // Add click handlers to search results
+            const resultItems = document.querySelectorAll('.live-result-item');
+            resultItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const type = this.getAttribute('data-type');
+                    
+                    if (type === 'doctor') {
+                        window.location.href = `/doctors/${id}/`;
+                    } else if (type === 'hospital') {
+                        window.location.href = `/hospitals/${id}/`;
+                    }
+                });
+            });
+        }
+        
+        // Function to show search error
+        function showSearchError() {
+            searchResultsContainer.innerHTML = `
+                <div class="no-live-results">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <p>Error loading results</p>
+                    <small>Please try again</small>
+                </div>
+            `;
+            globalSearchResults.classList.add('active');
+        }
+        
+        // Function to navigate to search results page
+        window.navigateToSearchResults = function(searchTerm) {
+            if (searchTerm) {
+                window.location.href = `/doctors/?search=${encodeURIComponent(searchTerm)}`;
+            }
+        };
+        
+
+        // Toggle language dropdown
+        if (languageToggleBtn) {
+            languageToggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                this.classList.toggle('active');
+                languageDropdown.classList.toggle('active');
+                
+                // Focus on search input when dropdown opens
+                if (languageDropdown.classList.contains('active') && languageSearchInput) {
+                    setTimeout(() => {
+                        languageSearchInput.focus();
+                    }, 100);
+                }
+            });
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (languageDropdown && !languageDropdown.contains(e.target) && 
+                languageToggleBtn && !languageToggleBtn.contains(e.target)) {
+                languageDropdown.classList.remove('active');
+                if (languageToggleBtn) {
+                    languageToggleBtn.classList.remove('active');
+                }
+            }
+        });
+        
+        // Language search functionality
+        if (languageSearchInput) {
+            languageSearchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase().trim();
+                let hasResults = false;
+                
+                // Show/hide clear search button
+                if (searchTerm.length > 0) {
+                    clearLanguageSearch.classList.add('active');
+                } else {
+                    clearLanguageSearch.classList.remove('active');
+                }
+                
+                // Search through all language items
+                languageItems.forEach(item => {
+                    const languageName = item.querySelector('.language-item-name').textContent.toLowerCase();
+                    const languageGroup = item.closest('.language-group');
+                    
+                    if (languageName.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                        if (languageGroup) {
+                            languageGroup.style.display = 'block';
+                        }
+                        hasResults = true;
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+                
+                // Show/hide language groups based on visible items
+                document.querySelectorAll('.language-group').forEach(group => {
+                    const visibleItems = group.querySelectorAll('.language-item[style="display: flex"]');
+                    if (visibleItems.length === 0 && searchTerm.length > 0) {
+                        group.style.display = 'none';
+                    } else {
+                        group.style.display = 'block';
+                    }
+                });
+                
+                // Show/hide no results message
+                if (hasResults || searchTerm.length === 0) {
+                    noResults.classList.remove('active');
+                } else {
+                    noResults.classList.add('active');
+                }
+            });
+            
+            // Clear search
+            clearLanguageSearch.addEventListener('click', function() {
+                languageSearchInput.value = '';
+                languageSearchInput.focus();
+                this.classList.remove('active');
+                
+                // Show all languages and groups
+                languageItems.forEach(item => {
+                    item.style.display = 'flex';
+                });
+                
+                document.querySelectorAll('.language-group').forEach(group => {
+                    group.style.display = 'block';
+                });
+                
+                noResults.classList.remove('active');
+            });
+            
+            // Prevent search input from closing dropdown
+            languageSearchInput.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        }
+        
+        // Select language
+        languageItems.forEach(item => {
+            item.addEventListener('click', function() {
+                const languageValue = this.getAttribute('data-value');
+                const languageName = this.querySelector('.language-item-name').textContent;
+                const languageFlag = this.querySelector('.language-flag').textContent;
+                
+                // Update current language display
+                if (currentLanguage) {
+                    currentLanguage.textContent = languageName.split(' (')[0];
+                }
+                
+                // Update flag in display
+                const currentFlag = document.querySelector('.current-language-display .language-flag');
+                if (currentFlag) {
+                    currentFlag.textContent = languageFlag;
+                }
+                
+                // Update selected state
+                languageItems.forEach(item => {
+                    item.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                
+                // Close dropdown
+                if (languageDropdown) {
+                    languageDropdown.classList.remove('active');
+                }
+                if (languageToggleBtn) {
+                    languageToggleBtn.classList.remove('active');
+                }
+                
+                // Clear search
+                if (languageSearchInput) {
+                    languageSearchInput.value = '';
+                }
+                if (clearLanguageSearch) {
+                    clearLanguageSearch.classList.remove('active');
+                }
+                
+                // Show all languages and groups
+                languageItems.forEach(item => {
+                    item.style.display = 'flex';
+                });
+                
+                document.querySelectorAll('.language-group').forEach(group => {
+                    group.style.display = 'block';
+                });
+                
+                noResults.classList.remove('active');
+                
+                // Save to localStorage
+                localStorage.setItem('preferredLanguage', languageValue);
+                
+                // Show notification
+                showLanguageChangeMessage(languageValue);
+            });
+        });
+        
+        // Load saved language preference
+        const savedLanguage = localStorage.getItem('preferredLanguage');
+        if (savedLanguage) {
+            const savedItem = document.querySelector(`.language-item[data-value="${savedLanguage}"]`);
+            if (savedItem) {
+                const languageName = savedItem.querySelector('.language-item-name').textContent;
+                const languageFlag = savedItem.querySelector('.language-flag').textContent;
+                
+                if (currentLanguage) {
+                    currentLanguage.textContent = languageName.split(' (')[0];
+                }
+                
+                const currentFlag = document.querySelector('.current-language-display .language-flag');
+                if (currentFlag) {
+                    currentFlag.textContent = languageFlag;
+                }
+                
+                savedItem.classList.add('selected');
+            }
+        }
+        
+        // Navigation active state management
+        const navLinks = document.querySelectorAll('.main-nav .nav-link');
+        
+        // Function to update active nav link based on current URL
+        function updateActiveNavLink() {
+            const currentUrl = window.location.href;
+            
+            // Remove active class from all nav links
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            // Find and set active link
+            navLinks.forEach(link => {
+                const linkUrl = link.href;
+                if (currentUrl === linkUrl) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Special handling for About dropdown items
+            const aboutLink = document.querySelector('#aboutDropdown .nav-link');
+            if (aboutLink) {
+                // Check if any dropdown item matches current URL
+                const dropdownLinks = document.querySelectorAll('#aboutDropdown .dropdown-link');
+                let dropdownActive = false;
+                
+                dropdownLinks.forEach(dropdownLink => {
+                    if (currentUrl === dropdownLink.href) {
+                        dropdownActive = true;
+                    }
+                });
+                
+                // If dropdown item is active, also highlight the About link
+                if (dropdownActive) {
+                    aboutLink.classList.add('active');
+                }
+            }
+        }
+        
+        // Set active link on page load
+        updateActiveNavLink();
+        
+        // Main navigation link click handlers
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                // Don't prevent default behavior - let links work normally
+                
+                // Remove active class from all nav links
+                navLinks.forEach(navLink => {
+                    navLink.classList.remove('active');
+                });
+                
+                // Add active class to clicked link
+                this.classList.add('active');
+                
+                // Close mobile menu if open
+                if (window.innerWidth <= 992) {
+                    closeMobileMenu();
+                }
+            });
+        });
+        
+        // Dropdown functionality - Only open About dropdown on hover (desktop)
+        const aboutDropdown = document.getElementById('aboutDropdown');
+        const aboutLink = aboutDropdown ? aboutDropdown.querySelector('.nav-link') : null;
+        const aboutMenu = aboutDropdown ? aboutDropdown.querySelector('.dropdown-menu') : null;
+        
+        if (aboutDropdown && aboutLink && aboutMenu) {
+            // Desktop hover functionality
+            aboutDropdown.addEventListener('mouseenter', function() {
+                if (window.innerWidth > 992) {
+                    aboutMenu.style.opacity = '1';
+                    aboutMenu.style.visibility = 'visible';
+                    aboutMenu.style.transform = 'translateY(0)';
+                }
+            });
+            
+            aboutDropdown.addEventListener('mouseleave', function() {
+                if (window.innerWidth > 992) {
+                    aboutMenu.style.opacity = '0';
+                    aboutMenu.style.visibility = 'hidden';
+                    aboutMenu.style.transform = 'translateY(10px)';
+                }
+            });
+            
+            // Mobile touch functionality
+            aboutLink.addEventListener('click', function(e) {
+                if (window.innerWidth <= 992) {
+                    e.preventDefault();
+                    const isActive = aboutMenu.style.display === 'block';
+                    
+                    // Close all other dropdowns first
+                    document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                        if (menu !== aboutMenu) {
+                            menu.style.display = 'none';
+                        }
+                    });
+                    
+                    // Toggle current dropdown
+                    aboutMenu.style.display = isActive ? 'none' : 'block';
+                }
+            });
+        }
+        
+        // Handle dropdown link clicks
+        const dropdownLinks = document.querySelectorAll('.dropdown-link');
+        dropdownLinks.forEach(dropdownLink => {
+            dropdownLink.addEventListener('click', function(e) {
+                // Don't prevent default - let the link work
+                
+                // Remove active class from all nav links
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                });
+                
+                // Find and activate parent nav link
+                const parentDropdown = this.closest('.dropdown');
+                if (parentDropdown) {
+                    const parentNavLink = parentDropdown.querySelector('.nav-link');
+                    if (parentNavLink) {
+                        parentNavLink.classList.add('active');
+                    }
+                }
+                
+                // Close mobile menu if open
+                if (window.innerWidth <= 992) {
+                    closeMobileMenu();
+                    
+                    // Close dropdown menu on mobile
+                    const dropdownMenu = this.closest('.dropdown-menu');
+                    if (dropdownMenu) {
+                        dropdownMenu.style.display = 'none';
+                    }
+                }
+            });
+        });
+        
+        // Search functionality
+        const searchInput = document.querySelector('.search-box input');
+        const searchBtn = document.querySelector('.search-box i');
+        
+        if (searchInput) {
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch(this.value);
+                }
+            });
+            
+            if (searchBtn) {
+                searchBtn.addEventListener('click', function() {
+                    performSearch(searchInput.value);
+                });
+            }
+        }
+        
+        // Mobile Menu Toggle with proper cross icon functionality
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navList = document.querySelector('.nav-list');
+
+        if (mobileMenuBtn && navList) {
+            mobileMenuBtn.addEventListener('click', function(e) {
+                e.stopPropagation(); // Prevent event bubbling
+                toggleMobileMenu();
+            });
+            
+            // Function to toggle mobile menu
+            function toggleMobileMenu() {
+                navList.classList.toggle('active');
+                const icon = mobileMenuBtn.querySelector('i');
+                
+                if (navList.classList.contains('active')) {
+                    icon.classList.replace('fa-bars', 'fa-times');
+                    // Add overlay when menu is open
+                    addMobileMenuOverlay();
+                } else {
+                    icon.classList.replace('fa-times', 'fa-bars');
+                    // Remove overlay when menu is closed
+                    removeMobileMenuOverlay();
+                }
+            }
+            
+            // Function to add mobile menu overlay
+            function addMobileMenuOverlay() {
+                // Create overlay if it doesn't exist
+                if (!document.querySelector('.mobile-menu-overlay')) {
+                    const overlay = document.createElement('div');
+                    overlay.className = 'mobile-menu-overlay';
+                    overlay.style.cssText = `
+                        position: fixed;
+                        top: 0;
+                        left: 0;
+                        width: 100%;
+                        height: 100%;
+                        background: rgba(0, 0, 0, 0.5);
+                        z-index: 999;
+                        display: block;
+                    `;
+                    
+                    // Close menu when overlay is clicked
+                    overlay.addEventListener('click', function() {
+                        closeMobileMenu();
+                    });
+                    
+                    document.body.appendChild(overlay);
+                    document.body.style.overflow = 'hidden'; // Prevent scrolling
+                }
+            }
+            
+            // Function to remove mobile menu overlay
+            function removeMobileMenuOverlay() {
+                const overlay = document.querySelector('.mobile-menu-overlay');
+                if (overlay) {
+                    overlay.remove();
+                }
+                document.body.style.overflow = ''; // Restore scrolling
+            }
+            
+            // Function to close mobile menu
+            function closeMobileMenu() {
+                navList.classList.remove('active');
+                const icon = mobileMenuBtn.querySelector('i');
+                if (icon.classList.contains('fa-times')) {
+                    icon.classList.replace('fa-times', 'fa-bars');
+                }
+                removeMobileMenuOverlay();
+            }
+            
+            // Close mobile menu when clicking on a nav link (on mobile)
+            const navLinks = document.querySelectorAll('.nav-list .nav-link');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth <= 992) {
+                        closeMobileMenu();
+                    }
+                });
+            });
+            
+            // Close mobile menu when clicking outside (only for desktop-like behavior)
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth <= 992 && 
+                    !mobileMenuBtn.contains(event.target) && 
+                    !navList.contains(event.target)) {
+                    closeMobileMenu();
+                }
+            });
+            
+            // Escape key to close mobile menu
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && window.innerWidth <= 992 && navList.classList.contains('active')) {
+                    closeMobileMenu();
+                }
+            });
+            
+            // Close dropdowns when clicking outside on mobile
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 992) {
+                    if (!e.target.closest('.dropdown')) {
+                        const dropdowns = document.querySelectorAll('.dropdown-menu');
+                        dropdowns.forEach(dropdown => {
+                            dropdown.style.display = 'none';
+                        });
+                    }
+                }
+            });
+        }
+        
+        // Window resize handler
+        window.addEventListener('resize', function() {
+            // Reset mobile menu on desktop
+            if (window.innerWidth > 992) {
+                if (navList) {
+                    navList.classList.remove('active');
+                    // Remove overlay if exists
+                    const overlay = document.querySelector('.mobile-menu-overlay');
+                    if (overlay) {
+                        overlay.remove();
+                    }
+                    document.body.style.overflow = ''; // Restore scrolling
+                }
+                if (mobileMenuBtn) {
+                    const icon = mobileMenuBtn.querySelector('i');
+                    if (icon.classList.contains('fa-times')) {
+                        icon.classList.replace('fa-times', 'fa-bars');
+                    }
+                }
+                
+                // Close language dropdown
+                if (languageDropdown) {
+                    languageDropdown.classList.remove('active');
+                }
+                if (languageToggleBtn) {
+                    languageToggleBtn.classList.remove('active');
+                }
+                
+                // Reset About dropdown styles
+                if (aboutMenu) {
+                    aboutMenu.style.opacity = '';
+                    aboutMenu.style.visibility = '';
+                    aboutMenu.style.transform = '';
+                    aboutMenu.style.display = '';
+                }
+                
+                // Reset all dropdown menus
+                const dropdownMenus = document.querySelectorAll('.dropdown-menu');
+                dropdownMenus.forEach(menu => {
+                    menu.style.display = '';
+                });
+            }
+        });
+    });
+
+    // Show language change message
+    function showLanguageChangeMessage(language) {
+        const message = document.createElement('div');
+        message.className = 'notification';
+        message.textContent = `Language changed to ${getLanguageName(language)}`;
+        
+        message.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+        
+        document.body.appendChild(message);
+        
+        setTimeout(() => {
+            message.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => message.remove(), 300);
+        }, 3000);
+    }
+
+    // Get language name from code
+    function getLanguageName(code) {
+        const languages = {
+            'en': 'English',
+            'hi': 'हिन्दी',
+            'es': 'Español',
+            'fr': 'Français',
+            'ar': 'العربية',
+            'zh': '中文'
+            // Add more as needed
+        };
+        return languages[code] || code;
+    }
+
+    // Perform search
+    function performSearch(query) {
+        if (query.trim()) {
+            console.log('Searching for:', query);
+            // For demonstration
+            showNotification(`Searching for: ${query}`, 'info');
+        }
+    }
+
+    // Show notification
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = 'notification';
+        notification.textContent = message;
+        
+        const colors = {
+            'success': '#4CAF50',
+            'error': '#f44336',
+            'info': '#2196F3',
+            'warning': '#ff9800'
+        };
+        
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${colors[type] || colors.info};
+            color: white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+</script>

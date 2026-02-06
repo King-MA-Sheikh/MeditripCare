@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ hospital.name }} | IndiaMedTrip</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Inline styles from hospital-view-style.html -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #ffffff;
+        }
+
+        /* ================= SERVICES HERO ================= */
+        .services-hero {
+            height: 65vh;
+            width: 100%;
+            background: #f4fbf9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Background circle design */
+        .services-hero::before,
+        .services-hero::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        .services-hero::before {
+            width: 400px;
+            height: 400px;
+            left: -150px;
+            top: 120px;
+        }
+
+        .services-hero::after {
+            width: 450px;
+            height: 450px;
+            right: -180px;
+            top: -120px;
+        }
+
+        .services-center {
+            text-align: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        .services-center h1 {
+            font-size: 48px;
+            font-weight: 700;
+            color: #0b0b0b;
+            margin-bottom: 18px;
+        }
+
+        /* ================= BREADCRUMB ================= */
+        .breadcrumb {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #ffffff;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            font-size: 15px;
+        }
+
+        .breadcrumb a {
+            text-decoration: none;
+            color: #000;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .breadcrumb a:hover {
+            color: #5b78ff;
+        }
+
+        .breadcrumb .arrow {
+            color: #5b78ff;
+            font-weight: 600;
+        }
+
+        .breadcrumb .active {
+            color: #5b78ff;
+            font-weight: 600;
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 768px) {
+            .services-hero {
+                height: 50vh;
+                padding: 20px;
+            }
+
+            .services-center h1 {
+                font-size: 34px;
+            }
+
+            .breadcrumb {
+                font-size: 14px;
+                padding: 8px 16px;
+            }
+        }
+
+        /* ===== HOSPITAL HERO ===== */
+        .hospital-hero {
+            background: linear-gradient(180deg, #f4f8ff, #ffffff);
+            padding: 80px 6%;
+        }
+
+        .hospital-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 60px;
+        }
+
+        /* LEFT */
+        .hospital-content {
+            max-width: 520px;
+        }
+
+        .hospital-tag {
+            display: inline-block;
+            background: #e6ecff;
+            color: #365acb;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 16px;
+        }
+
+        .hospital-content h1 {
+            font-size: 48px;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            color: #000;
+        }
+
+        .hospital-content p {
+            font-size: 18px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .hospital-actions {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .btn-primary {
+            background: #546de5;
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #3c54d1;
+        }
+
+        .btn-link {
+            color: #2d3e75;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+
+        /* RIGHT */
+        .hospital-image {
+            position: relative;
+            background: #c9eadb;
+            border-radius: 26px;
+            padding: 40px;
+        }
+
+        .hospital-image img {
+            max-width: 420px;
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+        }
+
+        /* FLOAT CARD */
+        .hospital-float {
+            position: absolute;
+            right: -40px;
+            bottom: 40px;
+            background: #e9f7f1;
+            padding: 14px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+
+        .hospital-float img {
+            width: 200px;
+            height: auto;
+            border-radius: 12px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .hospital-container {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .hospital-actions {
+                justify-content: center;
+            }
+
+            .hospital-image {
+                margin-top: 40px;
+            }
+
+            .hospital-float {
+                position: static;
+                margin-top: 20px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hospital-content h1 {
+                font-size: 34px;
+            }
+
+            .hospital-content p {
+                font-size: 16px;
+            }
+
+            .hospital-image img {
+                max-width: 100%;
+            }
+        }
+
+        /* ===== ABOUT INFO SECTION ===== */
+        .about-info-section {
+            display: flex;
+            gap: 40px;
+            margin-top: 60px;
+            padding: 0 6%;
+        }
+
+        /* LEFT ABOUT */
+        .about-box {
+            flex: 1;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+
+        .about-box h2 {
+            font-size: 34px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .about-box p {
+            font-size: 18px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* RIGHT STACK */
+        .right-stack {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* WHY CHOOSE */
+        .why-choose-box {
+            background: #0f1f45;
+            color: #fff;
+            border-radius: 22px;
+            padding: 36px;
+        }
+
+        .why-choose-box h3 {
+            font-size: 26px;
+            margin-bottom: 20px;
+        }
+
+        .why-choose-box ul {
+            list-style: none;
+        }
+
+        .why-choose-box li {
+            position: relative;
+            padding-left: 36px;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+
+        .why-choose-box li::before {
+            content: "✔";
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 22px;
+            height: 22px;
+            background: #1e3a8a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        /* LOCATION */
+        .location-box {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+        }
+
+        .location-box h3 {
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .location-box p {
+            font-size: 16px;
+            color: #555;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 992px) {
+            .about-info-section {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .about-box,
+            .why-choose-box,
+            .location-box {
+                padding: 24px;
+            }
+
+            .about-box h2 {
+                font-size: 28px;
+            }
+
+            .why-choose-box h3 {
+                font-size: 22px;
+            }
+        }
+
+        /* SPECIALIZED SECTION */
+        .specialized-section {
+            padding: 80px 6%;
+            background: #fff;
+        }
+
+        .spec-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .spec-tag {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        .spec-header h2 {
+            font-size: 42px;
+            margin-top: 10px;
+        }
+
+        .spec-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .explore-btn {
+            background: #5369d8;
+            color: #fff;
+            padding: 14px 26px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .explore-btn:hover {
+            background: #3c54d1;
+        }
+
+        .arrow-btns {
+            display: flex;
+            gap: 10px;
+        }
+
+        .arrow-btns button {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid #ccc;
+            background: #fff;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .arrow-btns button:hover {
+            background: #f5f5f5;
+        }
+
+        /* SLIDER */
+        .spec-slider-wrapper {
+            overflow: hidden;
+        }
+
+        .spec-slider {
+            display: flex;
+            gap: 30px;
+            transition: transform 0.6s ease;
+        }
+
+        .spec-card {
+            min-width: 320px;
+            background: #fff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            transition: transform .3s, box-shadow .3s;
+        }
+
+        .spec-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 18px 40px rgba(0,0,0,0.12);
+        }
+
+        .icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #4f67d8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 28px;
+        }
+
+        .pill {
+            float: right;
+            background: #eef1ff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .spec-card h3 {
+            margin: 20px 0 10px;
+            font-size: 22px;
+            clear: both;
+        }
+
+        .spec-card p {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .spec-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            .spec-card {
+                min-width: 260px;
+            }
+        }
+
+        /* DOCTORS SECTION */
+        .doctors-section {
+            width: 100%;
+            padding: 120px 20px;
+            background: #ffffff;
+            position: relative;
+            text-align: center;
+        }
+
+        .doctors-container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .doctors-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border: 1px solid #e5e5e5;
+            border-radius: 30px;
+            font-size: 16px;
+            color: #111;
+        }
+
+        .doctors-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: #111;
+            border-radius: 50%;
+        }
+
+        .doctors-title {
+            margin-top: 30px;
+            font-size: 56px;
+            font-weight: 700;
+            color: #111;
+        }
+
+        .doctors-text {
+            margin-top: 20px;
+            font-size: 18px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .doctors-title {
+                font-size: 38px;
+            }
+            .doctors-text {
+                font-size: 16px;
+            }
+        }
+
+        /* No specialties message */
+        .no-specialties {
+            text-align: center;
+            padding: 40px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Include actual header -->
+    {% include 'user-side/header.html' %}
+
+    <!-- SERVICES HERO SECTION -->
+    <section class="services-hero">
+        <div class="services-center">
+            <h1>{{ hospital.name }}</h1>
+            <div class="breadcrumb">
+                <a href="{% url 'home' %}">Home</a>
+                <span class="arrow">»</span>
+                <a href="{% url 'hospital' %}">Hospitals</a>
+                <span class="arrow">»</span>
+                <span class="active">Hospital details</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOSPITAL HERO SECTION -->
+    <section class="hospital-hero">
+        <div class="hospital-container">
+            <!-- LEFT CONTENT -->
+            <div class="hospital-content">
+                <span class="hospital-tag">{{ hospital.tag }}</span>
+                <h1>{{ hospital.name }}</h1>
+                <p>{{ hospital.hero_text|default:hospital.short_description }}</p>
+                <div class="hospital-actions">
+                    <a href="{% url 'contact' %}" class="btn-primary">Get Appointment</a>
+                    <a href="{% url 'hospital' %}" class="btn-link">Back to Hospitals</a>
+                </div>
+            </div>
+
+            <!-- RIGHT IMAGE -->
+            <div class="hospital-image">
+                <img src="{{ hospital.image|default:'https://indiamedtrip.com/assets/images/hospitals_placeholder.png' }}" 
+                     alt="{{ hospital.name }}"
+                     onerror="this.src='https://indiamedtrip.com/assets/images/hospitals_placeholder.png'">
+            </div>
+        </div>
+
+        <!-- ABOUT INFO SECTION -->
+        <div class="about-info-section">
+            <!-- LEFT ABOUT BOX -->
+            <div class="about-box">
+                <h2>About {{ hospital.name }}</h2>
+                <p>{{ hospital.about_text|linebreaksbr }}</p>
+            </div>
+
+            <!-- RIGHT SIDE -->
+            <div class="right-stack">
+                <!-- WHY CHOOSE US -->
+                <div class="why-choose-box">
+                    <h3>Why Patients Choose Us</h3>
+                    <ul>
+                        {% for point in hospital.why_choose_points %}
+                            {% if point %}
+                                <li>{{ point }}</li>
+                            {% endif %}
+                        {% empty %}
+                            <li>Advanced medical infrastructure</li>
+                            <li>Experienced specialist doctors</li>
+                            <li>Patient-friendly facilities</li>
+                            <li>Modern treatment technologies</li>
+                            <li>24/7 emergency care</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- LOCATION -->
+                <div class="location-box">
+                    <h3>Location</h3>
+                    <p>{{ hospital.location|default:"Location details will be updated soon." }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SPECIALIZED SECTION -->
+    {% if hospital.specialties %}
+    <section class="specialized-section">
+        <div class="spec-header">
+            <div>
+                <span class="spec-tag">● Specialities</span>
+                <h2>Specialized Care Areas</h2>
+            </div>
+            <div class="spec-actions">
+                <a href="{% url 'services' %}" class="explore-btn">Explore Services</a>
+                <div class="arrow-btns">
+                    <button onclick="prevSpec()">&#10094;</button>
+                    <button onclick="nextSpec()">&#10095;</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="spec-slider-wrapper">
+            <div class="spec-slider" id="specSlider">
+                {% for specialty in hospital.get_specialties_list|slice:":10" %}
+                    {% if specialty %}
+                        <div class="spec-card">
+                            <div class="icon">👨‍⚕️</div>
+                            <span class="pill">Speciality</span>
+                            <h3>{{ specialty }}</h3>
+                            <p>Focused expertise with dedicated care teams and modern treatment options.</p>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- DOCTORS SECTION -->
+    <section class="doctors-section">
+        <div class="doctors-container">
+            <span class="doctors-badge">
+                <span class="dot"></span> Doctors
+            </span>
+            <h2 class="doctors-title">Meet Our Specialists</h2>
+            <p class="doctors-text">{{ hospital.doctors_text|default:"Doctor profiles will appear here once added for this hospital." }}</p>
+        </div>
+    </section>
+
+    <!-- Include actual footer -->
+    {% include 'user-side/footer.html' %}
+
+    <!-- JavaScript for slider -->
+    <script>
+        // Initialize slider variables
+        let specIndex = 0;
+        const slider = document.getElementById("specSlider");
+        const cards = document.querySelectorAll(".spec-card");
+        
+        // Only initialize if there are cards
+        if (cards.length > 0) {
+            // Calculate card width including gap
+            const cardWidth = cards[0].offsetWidth + 30; // 30px is the gap
+            
+            function nextSpec() {
+                if (cards.length <= 3) return; // Don't slide if 3 or fewer cards
+                specIndex++;
+                if (specIndex >= cards.length - 3) specIndex = 0;
+                slider.style.transform = `translateX(-${specIndex * cardWidth}px)`;
+            }
+
+            function prevSpec() {
+                if (cards.length <= 3) return; // Don't slide if 3 or fewer cards
+                specIndex--;
+                if (specIndex < 0) specIndex = cards.length - 4;
+                slider.style.transform = `translateX(-${specIndex * cardWidth}px)`;
+            }
+
+            // Make functions available globally
+            window.nextSpec = nextSpec;
+            window.prevSpec = prevSpec;
+
+            // AUTO SLIDE (only if more than 3 cards)
+            if (cards.length > 3) {
+                setInterval(nextSpec, 3500);
+            }
+        }
+    </script>
+</body>
+</html>

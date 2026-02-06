@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>view details</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <!-- <link rel="stylesheet" href="view.css"> -->
+</head>
+<body>
+      {% include 'user-side/header.html' %}
+     <!-- SERVICES HERO SECTION -->
+  <section class="services-hero">
+    <div class="services-center">
+
+      <h1>Apollo Hospital</h1>
+
+      <div class="breadcrumb">
+        <a href="#">Home</a>
+        <span class="arrow">»</span>
+        <span class="active">Hospital details</span>
+      </div>
+      </div>
+</section>
+
+<section class="hospital-hero">
+  <div class="hospital-container">
+
+    <!-- LEFT CONTENT -->
+    <div class="hospital-content">
+      <span class="hospital-tag">HOSPITAL</span>
+
+      <h1>Apollo Hospital
+       <br />
+      </h1>
+
+      <p>
+      Asia’s most trusted medical brand with 140+ countries served. Complete ecosystem — treatment, rehab, insurance, tele-care. Apollo Hospitals is widely known as the architect of modern healthcare in India, playing a ma...
+      </p>
+      <div class="hospital-actions">
+        <a href="{% url 'contact' %}" class="btn-primary">Get Appointment</a>
+        <a href="{% url 'hospital' %}" class="btn-link">Back to Hospitals</a>
+      </div>
+    </div>
+
+    <!-- RIGHT IMAGE -->
+    <div class="hospital-image">
+      <img src="https://indiamedtrip.com/assets/images/hospitals_placeholder.png" alt="Hospital Image">
+    </div>
+  </div>
+
+<br>
+<br>
+<br>
+<br>
+
+<!-- LEFT ABOUT BOX -->
+    <div class="about-box">
+      <h2>About Apollo Hospital </h2>
+      <p>
+      Asia’s most trusted medical brand with 140+ countries served.
+
+Complete ecosystem — treatment, rehab, insurance, tele-care.
+
+Apollo Hospitals is widely known as the architect of modern healthcare in India, playing a major role in transforming the nation into a trusted global medical destination. Today, Apollo is Asia’s leading integrated healthcare group — with hospitals, pharmacies, diagnostic centres, digital medicine, medical colleges, nursing schools, and international patient support platforms.
+
+International patients choose Apollo because it offers a complete healthcare ecosystem under one umbrella — from complex surgeries and organ transplants to physiotherapy, remote monitoring, and post-treatment recovery programs. Its hospitals in Chennai, Hyderabad, Delhi, Bangalore, and Mumbai are particularly popular for cancer care, robotic surgery, heart disease treatment, neurological procedures, and liver/kidney transplants. Patients also value Apollo’s long-established global credibility — with over 150 million international patient stories from 140+ countries.
+
+
+
+
+
+
+      </p>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="right-stack">
+
+      <!-- WHY CHOOSE US -->
+      <div class="why-choose-box">
+        <h3>Why Patients Choose Us</h3>
+
+        <ul>
+          <li>Advanced ICU and critical care infrastructure</li>
+          <li>Multi-city network with coordinated follow-up care</li>
+          <li>Personalized treatment planning with clear recovery pathways</li>
+          <li>Experienced specialists with advanced medical infrastructure</li>
+          <li>Safe, patient-friendly facilities and care coordination</li>
+        </ul>
+      </div>
+
+      <!-- LOCATION -->
+      <div class="location-box">
+        <h3>Location</h3>
+        <p>Location details will be updated soon.</p>
+      </div>
+
+    </div>
+
+</section>
+
+
+<section class="specialized-section">
+  <div class="spec-header">
+    <div>
+      <span class="spec-tag">● Specialities</span>
+      <h2>Specialized Care Areas</h2>
+    </div>
+
+    <div class="spec-actions">
+      <a href="../../../ABOUT SERVICRS/about_services.html" class="explore-btn">Explore Services</a>
+      <div class="arrow-btns">
+        <button onclick="prevSpec()">&#10094;</button>
+        <button onclick="nextSpec()">&#10095;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec-slider-wrapper">
+    <div class="spec-slider" id="specSlider">
+
+      <!-- CARD (repeat 20+) -->
+      <div class="spec-card">
+        <div class="icon">👨‍⚕️</div>
+        <span class="pill">Speciality</span>
+        <h3>Oncology – Cancer care</h3>
+        <p>Focused expertise with dedicated care teams and modern treatment options.</p>
+      </div>
+
+      <!-- duplicate cards for infinite -->
+      <!-- COPY PASTE SAME CARD 20 TIMES -->
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>The expanding network also</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Yatharta has recived major</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>JCI-accredited unit & trusted </h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Modern and expanding medical</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Bone Marrow Transplant</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Weight loss /bariatric</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>IVF-fertility treatment</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Spine Surgery</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Kidney Transplant </h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Cosmatic and plastic surgery</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3> Ortopedic - joint replacement </h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3> Nurosurgery - Brain,stroke</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>liver Transplant </h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Gynecology & Women Health</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+
+
+
+      <!-- duplicate few more for smooth loop -->
+      <div class="spec-card"><div class="icon">👨‍⚕️</div><span class="pill">Speciality</span><h3>Cardiology & Heartr Surgery</h3><p>Focused expertise with dedicated care teams and modern treatment options.</p></div>
+
+    </div>
+  </div>
+</section>
+
+
+<section class="doctors-section">
+  <div class="doctors-container">
+
+    <span class="doctors-badge">
+      <span class="dot"></span> Doctors
+    </span>
+
+    <h2 class="doctors-title">Meet Our Specialists</h2>
+
+    <p class="doctors-text">
+      Doctor profiles will appear here once added for this hospital.
+    </p>
+
+  </div>
+
+</section>
+
+{% include 'user-side/footer.html' %}
+
+{% include 'user-side/hospital/hospital-view-style.html' %}
+   
+</body>
+</html>

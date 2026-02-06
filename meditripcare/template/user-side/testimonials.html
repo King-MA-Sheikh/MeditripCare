@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Testimonal | IndiaMedTrip</title>
+    {% load static %}
+      <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="{% static 'user-side/testimonials.css' %}">
+</head>
+<body>
+    {% include 'user-side/header.html' %}
+
+  <!-- SERVICES HERO SECTION -->
+  <section class="services-hero">
+    <div class="services-center">
+
+      <h1>Testimonal</h1>
+
+      <div class="breadcrumb">
+        <a href="#">Home</a>
+        <span class="arrow">»</span>
+        <span class="active">Testimonal</span>
+      </div>
+       </div>
+</section>
+
+
+<section class="testimonial-sub-section">
+        <div class="container">
+            
+            <div class="review-card">
+                <div class="card-header">
+                    <div class="rating-stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="quote-icon">
+                        <i class="fas fa-quote-right"></i>
+                    </div>
+                </div>
+
+                <div class="review-body">
+                    <p>This is very good hospital and service of indiamedtrip is fabulous</p>
+                </div>
+
+                <div class="patient-details">
+                    <div class="avatar">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" alt="Anuj Shukla">
+                    </div>
+                    <div class="meta">
+                        <h4>Anuj Shukla</h4>
+                        <span>Patient Max Hospital</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+    {% include 'user-side/footer.html' %}
+
+<script src="{% static 'user-side/testimonials.js' %}"></script>
+
+</body>
+</html>

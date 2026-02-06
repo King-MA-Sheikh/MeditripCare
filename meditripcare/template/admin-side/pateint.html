@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meditrip Care - मेडिट्रिप केयर | Patient Management</title>
+    
+    <!-- Add CSRF token for AJAX requests -->
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    
+    <!-- Static Files -->
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'admin-side/pateint.css' %}">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loader-container">
+            <div class="meditrip-logo">
+                <div class="logo-circle">
+                    <i class="fas fa-user-injured"></i>
+                </div>
+                <h1 class="logo-text">Meditrip Care</h1>
+                <p class="logo-subtext">Patient Panel</p>
+            </div>
+            
+            <div class="loader-wrapper">
+                <div class="loader">
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                    <div class="loader-bar"></div>
+                </div>
+                <div class="loading-text">Loading patient data...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button class="scroll-to-top" id="scrollToTopBtn">
+        <i class='bx bx-chevron-up'></i>
+        <span>Back to Top</span>
+    </button>
+
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <img src="{% static 'images/logo.png' %}" alt="Meditrip Care Logo" class="logo-image">
+                <span class="logo-text">Meditrip Care - मेडिट्रिप केयर</span>
+            </div>
+            <nav class="navigation">
+                <ul class="nav-links">
+                    <li><a href="{% url 'admin_dashboard' %}"><i class='bx bxs-dashboard'></i> Dashboard</a></li>
+                    <li><a href="{% url 'patient_management' %}" class="active"><i class='bx bxs-user'></i> Patients</a></li>
+                    <li><a href="#"><i class='bx bxs-calendar-check'></i> Appointments</a></li>
+                    <li><a href="#"><i class='bx bxs-user-md'></i> Doctors</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="mainContent">
+        <!-- Patient Panel Section -->
+        <section class="patient-section">
+            <div class="section-header">
+                <h1><i class='bx bxs-user-detail'></i> Patient Panel</h1>
+                <div class="header-actions">
+                    <button class="export-btn" id="exportBtn">
+                        <i class='bx bx-export'></i>
+                        Export to Excel
+                    </button>
+                    <button class="export-btn" id="deleteAllBtn" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                        <i class='bx bx-trash'></i>
+                        Delete All
+                    </button>
+                </div>
+            </div>
+            
+            <div class="patient-actions">
+                <button class="add-patient-btn" id="addPatientBtn">
+                    <i class='bx bx-user-plus'></i>
+                    Add New Patient
+                </button>
+                <input type="text" placeholder="Search patients by name, ID, contact..." class="search-bar" id="searchBar">
+                <select class="status-filter" id="statusFilter" style="padding: 12px 15px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 15px;">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="pending">Pending</option>
+                </select>
+
+                <!-- Date Filter Section -->
+                <div class="date-filter-section" style="display: flex; gap: 10px; align-items: center;">
+                    <div class="date-input-group">
+                        <label style="font-size: 12px; color: #64748b; margin-bottom: 4px; display: block;">Date Filter</label>
+                        <input type="date" id="dateFilter" class="search-bar" style="padding: 10px 15px;">
+                    </div>
+                    <select class="date-range-filter" id="dateRangeFilter" style="padding: 12px 15px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 15px;">
+                        <option value="">Date Range</option>
+                        <option value="today">Today</option>
+                        <option value="tomorrow">Tomorrow</option>
+                        <option value="this_week">This Week</option>
+                        <option value="next_week">Next Week</option>
+                        <option value="this_month">This Month</option>
+                        <option value="custom">Custom Date</option>
+                    </select>
+                    <button class="clear-date-btn" id="clearDateFilter" style="padding: 10px 15px; background: #64748b; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                        Clear
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-wrapper">
+                <div class="table-container">
+                    <table class="patient-table" id="patientTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patientTableBody">
+                            <!-- Patient rows will be dynamically populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pagination -->
+            <div class="pagination" id="pagination">
+                <button id="prevPage" disabled>Previous</button>
+                <span id="pageInfo">Page 1 of 1</span>
+                <button id="nextPage" disabled>Next</button>
+            </div>
+            
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState">
+                <i class='bx bx-user-x'></i>
+                <h3>No Patients Found</h3>
+                <p>Add your first patient by clicking the "Add New Patient" button</p>
+            </div>
+            
+            <!-- Patient Stats -->
+            <div class="patient-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class='bx bxs-user'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalPatients">0</h3>
+                        <p>Total Patients</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class='bx bxs-user-check'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="activePatients">0</h3>
+                        <p>Active</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class='bx bxs-user-x'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="inactivePatients">0</h3>
+                        <p>Inactive</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class='bx bxs-calendar-check'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="totalAppointments">0</h3>
+                        <p>Total Appointments</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Appointment Section -->
+        <section class="appointment-section">
+            <h2><i class='bx bxs-calendar-check'></i> Appointment Management</h2>
+            
+            <!-- Appointment-section Date Filter -->
+            <div class="appointment-filters" style="margin-bottom: 20px;">
+                <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="font-weight: 500; color: #334155;">Appointment Date:</label>
+                        <input type="date" id="appointmentDateFilter" style="padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 6px;">
+                    </div>
+                    <select id="appointmentStatusFilter" style="padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 6px;">
+                        <option value="">All Status</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="pending">Pending</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button id="clearAppointmentFilters" style="padding: 8px 12px; background: #64748b; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                        Clear Filters
+                    </button>
+                </div>
+            </div>
+            <div class="appointment-management">
+                <!-- Appointment Form -->
+                <div class="appointment-form-container">
+                    <h3><i class='bx bxs-plus-circle'></i> Book New Appointment</h3>
+                    <form id="appointmentForm">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="appPatientName">Patient Name *</label>
+                                <input type="text" id="appPatientName" name="patientName" placeholder="Enter patient's full name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="appMobile">Phone Number *</label>
+                                <input type="tel" id="appMobile" name="mobile" placeholder="Enter phone number" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="appointmentDate">Date *</label>
+                                <div class="date-input">
+                                    <input type="date" id="appointmentDate" name="appointmentDate" required>
+                                    <i class='bx bx-calendar'></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="appointmentTime">Time Slot *</label>
+                                <div class="select-wrapper">
+                                    <select id="appointmentTime" name="appointmentTime" required>
+                                        <option value="">Select Time</option>
+                                        <option value="10:00 AM - 11:00 AM">10:00 AM - 11:00 AM</option>
+                                        <option value="11:00 AM - 12:00 PM">11:00 AM - 12:00 PM</option>
+                                        <option value="12:00 PM - 01:00 PM">12:00 PM - 01:00 PM</option>
+                                        <option value="03:00 PM - 04:00 PM">03:00 PM - 04:00 PM</option>
+                                        <option value="04:00 PM - 05:00 PM">04:00 PM - 05:00 PM</option>
+                                        <option value="05:00 PM - 06:00 PM">05:00 PM - 06:00 PM</option>
+                                    </select>
+                                    <i class='bx bx-chevron-down'></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="department">Department *</label>
+                                <div class="select-wrapper">
+                                    <select id="department" name="department" required>
+                                        <option value="">Select Department</option>
+                                        <option value="Cardiology">Cardiology</option>
+                                        <option value="Dermatology">Dermatology</option>
+                                        <option value="Endocrinology">Endocrinology</option>
+                                        <option value="Gynecology">Gynecology</option>
+                                        <option value="Orthopedics">Orthopedics</option>
+                                        <option value="Adolescent Medicine">Adolescent Medicine</option>
+                                        <option value="Aerospace Medicine">Aerospace Medicine</option>
+                                        <option value="Allergy and Immunology">Allergy and Immunology</option>
+                                        <option value="Anesthesiology">Anesthesiology</option>
+                                        <option value="Bariatrics">Bariatrics</option>
+                                        <option value="Emergency Medicine">Emergency Medicine</option>
+                                        <option value="Gastroenterology">Gastroenterology</option>
+                                    </select>
+                                    <i class='bx bx-chevron-down'></i>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="hospital">Hospital *</label>
+                                <input type="text" id="hospital" name="hospital" placeholder="Enter hospital name" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="appointmentNotes">Notes (Optional)</label>
+                            <textarea id="appointmentNotes" name="notes" rows="3" placeholder="Additional notes about the appointment..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="book-appointment-btn">
+                            <i class='bx bx-calendar-plus'></i>
+                            Book Appointment
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Upcoming Appointments -->
+                <div class="upcoming-appointments">
+                    <div class="section-header">
+                        <h3><i class='bx bxs-time'></i> Upcoming Appointments</h3>
+                        <button class="view-all-btn" id="viewAllAppointments">
+                            View All <i class='bx bx-chevron-right'></i>
+                        </button>
+                    </div>
+                    
+                    <div class="appointments-list" id="appointmentList">
+                        <!-- Appointments will be dynamically populated here -->
+                    </div>
+                    
+                    <div class="empty-appointments" id="emptyAppointments" style="display: none;">
+                        <i class='bx bx-calendar-x'></i>
+                        <p>No upcoming appointments</p>
+                        <small>Book an appointment to get started</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Appointment Stats -->
+            <div class="appointment-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class='bx bxs-calendar-check'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="confirmedAppointments">0</h3>
+                        <p>Confirmed</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class='bx bxs-time'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="pendingAppointments">0</h3>
+                        <p>Pending</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class='bx bxs-calendar-x'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="cancelledAppointments">0</h3>
+                        <p>Cancelled</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class='bx bxs-calendar-week'></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="todayAppointments">0</h3>
+                        <p>Today's Appointments</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Add this after the appointment-stats div -->
+        <section class="contacts-section">
+            <h2><i class='bx bxs-contact'></i> Contact Inquiries</h2>
+            
+            <div class="contacts-management">
+                <div class="contacts-header">
+
+                    <!-- Contacts Section Date Filter -->
+                    <div class="contacts-filters" style="margin: 15px 0; padding: 15px; background: #f8fafc; border-radius: 8px;">
+                        <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <label style="font-weight: 500; color: #334155;">Contact Date:</label>
+                                <input type="date" id="contactDateFilter" style="padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 6px;">
+                            </div>
+                            <select id="contactTypeFilter" style="padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 6px;">
+                                <option value="">All Types</option>
+                                <option value="appointment">Appointment Related</option>
+                                <option value="general">General Inquiry</option>
+                            </select>
+                            <select id="contactStatusFilter" style="padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 6px;">
+                                <option value="">All Status</option>
+                                <option value="new">New</option>
+                                <option value="pending">Pending</option>
+                                <option value="responded">Responded</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                            <button id="clearContactFilters" style="padding: 8px 12px; background: #64748b; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                                Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                    <div class="contacts-stats">
+                        <div class="stat-badge">
+                            <i class='bx bxs-envelope'></i>
+                            <span id="totalContacts">0</span>
+                            <small>Total</small>
+                        </div>
+                        <div class="stat-badge" style="background: #3b82f6;">
+                            <i class='bx bxs-time'></i>
+                            <span id="newContacts">0</span>
+                            <small>New</small>
+                        </div>
+                        <div class="stat-badge" style="background: #10b981;">
+                            <i class='bx bxs-check-circle'></i>
+                            <span id="respondedContacts">0</span>
+                            <small>Responded</small>
+                        </div>
+                    </div>
+                    
+                    <button class="refresh-btn" id="refreshContacts">
+                        <i class='bx bx-refresh'></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="contacts-table-container">
+                    <table class="contacts-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Contact</th>
+                                <th>Type</th>
+                                <th>Patient</th>
+                                <th>Appointment</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="contactsTableBody">
+                            <!-- Contacts will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="empty-contacts" id="emptyContacts" style="display: none;">
+                    <i class='bx bxs-contact'></i>
+                    <p>No contact inquiries yet</p>
+                    <small>Contacts from the website will appear here</small>
+                </div>
+            </div>
+        </section>
+
+        <footer class="main-footer">
+            <p>© 2026 Meditrip Care - मेडिट्रिप केयर. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Help Center</a>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Add/Edit Patient Modal -->
+    <div class="modal-overlay" id="patientModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Patient</h2>
+                <button class="close-modal" id="closeModal">&times;</button>
+            </div>
+            <form id="patientForm">
+                <div class="form-group">
+                    <label for="patientName">Full Name *</label>
+                    <input type="text" id="patientName" name="patientName" required placeholder="Enter patient's full name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="patientAge">Age *</label>
+                    <input type="number" id="patientAge" name="patientAge" required min="0" max="120" placeholder="Enter age">
+                </div>
+                
+                <div class="form-group">
+                    <label for="patientGender">Gender *</label>
+                    <select id="patientGender" name="patientGender" required>
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="patientContact">Contact Number *</label>
+                    <input type="tel" id="patientContact" name="patientContact" required placeholder="Enter contact number">
+                </div>
+                
+                <div class="form-group">
+                    <label for="patientEmail">Email Address</label>
+                    <input type="email" id="patientEmail" name="patientEmail" placeholder="Enter email address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="patientAddress">Address</label>
+                    <input type="text" id="patientAddress" name="patientAddress" placeholder="Enter address">
+                </div>
+                
+                <div class="form-group">
+                    <label for="patientStatus">Status *</label>
+                    <select id="patientStatus" name="patientStatus" required>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="pending">Pending</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+                    <button type="submit" class="btn-submit" id="submitBtn">Save Patient</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteConfirmationModal" style="display: none;">
+        <div class="modal" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2><i class='bx bx-trash' style="color: #ef4444;"></i> Confirm Delete</h2>
+                <button class="close-modal" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteMessage">Are you sure you want to delete this patient?</p>
+                <p style="color: #ef4444; font-size: 14px; margin-top: 10px;"><i class='bx bx-error'></i> This action cannot be undone.</p>
+            </div>
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn-submit" id="confirmDeleteBtn" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    
+    <!-- Application JavaScript -->
+    <script src="{% static 'admin-side/pateint.js' %}"></script>
+</body>
+</html>

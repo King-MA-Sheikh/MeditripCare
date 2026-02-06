@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hospital | IndiaMedTrip</title>
+  {% load static %}
+  <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+  <link rel="stylesheet" href="{% static 'user-side/hospital/hospital-all.css' %}">
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  {% include 'user-side/header.html' %}
+
+  <!-- SERVICES HERO SECTION -->
+  <section class="services-hero">
+    <div class="services-center">
+      <h1>Hospital</h1>
+      <div class="breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span class="arrow">»</span>
+        <span class="active">hospitals</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH BAR SECTION -->
+  <section class="search-section">
+    <div class="container">
+      <div class="search-bar">
+        <input type="text" placeholder="Search hospitals" id="searchInput">
+        <button onclick="searchHospitals()">Search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ALL HOSPITAL CARDS -->
+  <section class="hospital-cards-section">
+    <div class="container">
+      <div class="hospitals-grid" id="hospitalGrid">
+        <!-- Hospitals will be loaded here by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGINATION SECTION -->
+  <section class="pagination-section">
+    <div class="container">
+      <div class="pagination" id="pagination">
+        <!-- Pagination will be loaded here by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  {% include 'user-side/footer.html' %}
+
+  <script src="{% static 'user-side/hospital/hospital-all.js' %}"></script>
+</body>
+</html>

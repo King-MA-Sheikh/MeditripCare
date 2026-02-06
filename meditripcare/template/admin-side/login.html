@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meditrip Care - मेडिट्रिप केयर | Login & Registration</title>
+    {% load static %}
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+    <link rel="stylesheet" href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'admin-side/login.css' %}">
+    <style>
+        /* Fix for checkbox visibility */
+        .terms-checkbox input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+            height: 0;
+            width: 0;
+        }
+        
+        .terms-checkbox .checkmark {
+            position: relative;
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background-color: #eee;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            margin-right: 10px;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+        
+        .terms-checkbox:hover input ~ .checkmark {
+            background-color: #ccc;
+        }
+        
+        .terms-checkbox input:checked ~ .checkmark {
+            background-color: #1a6baf;
+            border-color: #1a6baf;
+        }
+        
+        .terms-checkbox .checkmark:after {
+            content: "";
+            position: absolute;
+            display: none;
+        }
+        
+        .terms-checkbox input:checked ~ .checkmark:after {
+            display: block;
+        }
+        
+        .terms-checkbox .checkmark:after {
+            left: 6px;
+            top: 2px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 3px 3px 0;
+            transform: rotate(45deg);
+        }
+        
+        /* Make the entire label clickable */
+        .terms-checkbox {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background-color 0.3s;
+        }
+        
+        .terms-checkbox:hover {
+            background-color: rgba(26, 107, 175, 0.05);
+        }
+        
+        .terms-checkbox span:not(.checkmark) {
+            flex: 1;
+            line-height: 1.5;
+        }
+        
+        .terms-checkbox a {
+            color: #1a6baf;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .terms-checkbox a:hover {
+            color: #2c8ac9;
+            text-decoration: underline;
+        }
+        
+        /* Forgot password modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+        }
+        
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            color: #1a6baf;
+            font-size: 24px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #718096;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+        
+        .close-modal:hover {
+            background: #f8fafc;
+            color: #e74c3c;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .step {
+            display: none;
+        }
+        
+        .step-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .step-description {
+            color: #718096;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        
+        .otp-input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 25px 0;
+        }
+        
+        .otp-input {
+            width: 50px;
+            height: 60px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 600;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            background: #f8fafc;
+            transition: all 0.3s;
+        }
+        
+        .otp-input:focus {
+            border-color: #1a6baf;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 107, 175, 0.1);
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .auth-btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        
+        .cancel-btn, .back-btn {
+            background: transparent;
+            border: 2px solid #e2e8f0;
+            color: #718096;
+        }
+        
+        .cancel-btn:hover, .back-btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e0;
+        }
+        
+        .send-otp-btn {
+            background: linear-gradient(135deg, #1a6baf 0%, #2c8ac9 100%);
+            color: white;
+        }
+        
+        .send-otp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(26, 107, 175, 0.3);
+        }
+        
+        .verify-otp-btn {
+            background: linear-gradient(135deg, #088395 0%, #00b7c2 100%);
+            color: white;
+        }
+        
+        .verify-otp-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(8, 131, 149, 0.3);
+        }
+        
+        .reset-password-btn {
+            background: #2ecc71;
+            color: white;
+        }
+        
+        .reset-password-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Section -->
+        <div class="left-section">
+            <div class="logo-container">
+                <div class="logo-circle">
+                    <i class="fas fa-heartbeat logo-icon"></i>
+                </div>
+                <h1 class="brand-name">Meditrip Care</h1>
+                <p class="brand-tagline">— Medical Tourism India —</p>
+            </div>
+            
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-stethoscope"></i>
+                    <div>
+                        <h3>World-Class Healthcare</h3>
+                        <p>Access to top medical facilities and specialists</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-hands-helping"></i>
+                    <div>
+                        <h3>Personalized Care</h3>
+                        <p>Tailored treatment plans and dedicated support</p>
+                    </div>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-globe-asia"></i>
+                    <div>
+                        <h3>Global Connections</h3>
+                        <p>Bridging patients with India's premier medical services</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="language-selector">
+                <span class="language-label">भाषा:</span>
+                <select id="language-select">
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी</option>
+                    <option value="es">Español</option>
+                    <option value="ar">العربية</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Right Section -->
+        <div class="right-section">
+            <!-- Form Container with Flip -->
+            <div class="form-flip-container">
+                <div class="form-flip-inner">
+                    <!-- Front Side - Login -->
+                    <div class="form-side front">
+                        <div class="form-header">
+                            <h2><i class="fas fa-sign-in-alt"></i> Welcome Back</h2>
+                            <p class="subtitle">Login to access your Meditrip Care dashboard</p>
+                        </div>
+                        
+                        <form class="auth-form" id="loginForm" novalidate>
+                            {% csrf_token %}
+                            <div class="input-group">
+                                <div class="input-icon">
+                                    <i class="fas fa-user-md"></i>
+                                </div>
+                                <input type="text" id="loginUsername" name="username" placeholder="Username or Email" required>
+                            </div>
+                            
+                            <div class="input-group">
+                                <div class="input-icon">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <input type="password" id="loginPassword" name="password" placeholder="Password" required>
+                                <button type="button" class="toggle-password" id="toggleLoginPassword">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="form-options">
+                                <label class="remember-me">
+                                    <input type="checkbox" id="remember" name="remember_me">
+                                    <span class="checkmark"></span>
+                                    <span>Remember me</span>
+                                </label>
+                                <a href="#" class="forgot-password" id="forgotPasswordLink">Forgot Password?</a>
+                            </div>
+                            
+                            <button type="submit" class="auth-btn login-btn">
+                                <i class="fas fa-sign-in-alt"></i>
+                                <span>Login</span>
+                            </button>
+                            
+                            <!-- Create Account Button -->
+                            <button type="button" class="auth-btn create-account-btn flip-to-register">
+                                <i class="fas fa-user-plus"></i>
+                                <span>Create New Account</span>
+                            </button>
+                            
+                            <div class="divider">
+                                <span>Or continue with</span>
+                            </div>
+                            
+                            <div class="social-login">
+                                <button type="button" class="social-btn google">
+                                    <i class="fab fa-google"></i>
+                                    <span>Google</span>
+                                </button>
+                                <button type="button" class="social-btn microsoft">
+                                    <i class="fab fa-microsoft"></i>
+                                    <span>Microsoft</span>
+                                </button>
+                            </div>
+                            
+                            <div class="switch-form-link">
+                                <p>Don't have an account? <a href="#" class="flip-to-register">Sign up here</a></p>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <!-- Back Side - Registration -->
+                    <div class="form-side back">
+                        <div class="form-header">
+                            <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+                            <p class="subtitle">Join Meditrip Care for premium healthcare access</p>
+                        </div>
+                        
+                        <!-- Update the registration form in login.html -->
+                        <form class="auth-form" id="registerForm" novalidate>
+                            {% csrf_token %}
+                            <!-- Personal Info -->
+                            <div class="form-section">
+                                <h3><i class="fas fa-user-circle"></i> Personal Information</h3>
+                                <div class="form-row">
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <input type="text" id="firstName" name="first_name" placeholder="First Name *" required>
+                                        <div class="field-error" id="firstNameError"></div>
+                                    </div>
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-user"></i>
+                                        </div>
+                                        <input type="text" id="lastName" name="last_name" placeholder="Last Name *" required>
+                                        <div class="field-error" id="lastNameError"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <div class="input-icon">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <input type="text" id="username" name="username" placeholder="Username *" required>
+                                    <div class="field-error" id="usernameError"></div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <div class="input-icon">
+                                        <i class="fas fa-envelope"></i>
+                                    </div>
+                                    <input type="email" id="registerEmail" name="email" placeholder="Email Address *" required>
+                                    <div class="field-error" id="emailError"></div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-phone"></i>
+                                        </div>
+                                        <input type="tel" id="phone" name="phone" placeholder="Phone Number">
+                                    </div>
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-mobile-alt"></i>
+                                        </div>
+                                        <input type="tel" id="mobile" name="mobile" placeholder="Mobile Number *" required>
+                                        <div class="field-error" id="mobileError"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-birthday-cake"></i>
+                                        </div>
+                                        <input type="date" id="dateOfBirth" name="date_of_birth">
+                                    </div>
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-venus-mars"></i>
+                                        </div>
+                                        <select id="gender" name="gender">
+                                            <option value="">Select Gender</option>
+                                            <option value="male">Male</option>
+                                            <option value="female">Female</option>
+                                            <option value="other">Other</option>
+                                            <option value="prefer-not-to-say">Prefer not to say</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Contact Info -->
+                            <div class="form-section">
+                                <h3><i class="fas fa-address-card"></i> Contact Information</h3>
+                                <div class="input-group">
+                                    <div class="input-icon">
+                                        <i class="fas fa-home"></i>
+                                    </div>
+                                    <input type="text" id="address" name="address" placeholder="Address">
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-city"></i>
+                                        </div>
+                                        <input type="text" id="city" name="city" placeholder="City">
+                                    </div>
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-map"></i>
+                                        </div>
+                                        <input type="text" id="state" name="state" placeholder="State">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-map-pin"></i>
+                                        </div>
+                                        <input type="text" id="zipCode" name="zip_code" placeholder="ZIP Code">
+                                    </div>
+                                    <div class="input-group">
+                                        <div class="input-icon">
+                                            <i class="fas fa-globe"></i>
+                                        </div>
+                                        <select id="country" name="country">
+                                            <option value="">Select Country</option>
+                                            <option value="IN" selected>India</option>
+                                            <option value="US">United States</option>
+                                            <option value="UK">United Kingdom</option>
+                                            <option value="CA">Canada</option>
+                                            <option value="AU">Australia</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Security -->
+                            <div class="form-section">
+                                <h3><i class="fas fa-shield-alt"></i> Security</h3>
+                                <div class="input-group">
+                                    <div class="input-icon">
+                                        <i class="fas fa-lock"></i>
+                                    </div>
+                                    <input type="password" id="registerPassword" name="password" placeholder="Password *" required>
+                                    <button type="button" class="toggle-password" id="toggleRegisterPassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <div class="field-error" id="passwordError"></div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <div class="input-icon">
+                                        <i class="fas fa-lock"></i>
+                                    </div>
+                                    <input type="password" id="confirmPassword" name="confirm_password" placeholder="Confirm Password *" required>
+                                    <div class="field-error" id="confirmPasswordError"></div>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <div class="input-icon">
+                                        <i class="fas fa-briefcase-medical"></i>
+                                    </div>
+                                    <select id="designation" name="designation">
+                                        <option value="">Select Designation</option>
+                                        <option value="super-admin">Super Admin</option>
+                                        <option value="admin">Admin</option>
+                                        <option value="doctor">Doctor</option>
+                                        <option value="nurse">Nurse</option>
+                                        <option value="staff" selected>Staff</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="input-group">
+                                    <div class="input-icon">
+                                        <i class="fas fa-building"></i>
+                                    </div>
+                                    <input type="text" id="department" name="department" placeholder="Department">
+                                </div>
+                            </div>
+                            
+                            <!-- Terms -->
+                            <div class="form-section">
+                                <label class="terms-checkbox">
+                                    <input type="checkbox" id="acceptTerms" name="accept_terms">
+                                    <span class="checkmark"></span>
+                                    <span>I agree to the <a href="#" target="_blank">Terms of Service</a> and <a href="#" target="_blank">Privacy Policy</a></span>
+                                </label>
+                                <div class="field-error" id="termsError"></div>
+                            </div>
+                            
+                            <button type="submit" class="auth-btn register-btn">
+                                <i class="fas fa-user-plus"></i>
+                                <span>Create Account</span>
+                            </button>
+                            
+                            <div class="switch-form-link">
+                                <p>Already have an account? <a href="#" class="flip-to-login">Login here</a></p>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="footer">
+                <p>&copy; 2026 Meditrip Care. All rights reserved.</p>
+                <div class="footer-links">
+                    <a href="#"><i class="fas fa-shield-alt"></i> Privacy Policy</a>
+                    <a href="#"><i class="fas fa-file-contract"></i> Terms of Service</a>
+                    <a href="#"><i class="fas fa-headset"></i> Contact Us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Password Reset Modal -->
+    <div class="modal" id="forgotPasswordModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-key"></i> Reset Password</h2>
+                <button type="button" class="close-modal">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Step 1: Request OTP -->
+                <div class="step" id="step1">
+                    <div class="step-title">Enter your username or email</div>
+                    <div class="step-description">We'll send a 6-digit OTP to your registered email</div>
+                    
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <input type="text" id="forgotUsername" placeholder="Username or Email" required>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" class="auth-btn cancel-btn">Cancel</button>
+                        <button type="button" class="auth-btn send-otp-btn">
+                            <i class="fas fa-paper-plane"></i>
+                            <span>Send OTP</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Verify OTP -->
+                <div class="step" id="step2" style="display: none;">
+                    <div class="step-title">Verify OTP</div>
+                    <div class="step-description">
+                        Enter the 6-digit OTP sent to <span id="emailDisplay"></span>
+                    </div>
+                    
+                    <div class="otp-input-group">
+                        <input type="text" id="otp1" maxlength="1" class="otp-input">
+                        <input type="text" id="otp2" maxlength="1" class="otp-input">
+                        <input type="text" id="otp3" maxlength="1" class="otp-input">
+                        <input type="text" id="otp4" maxlength="1" class="otp-input">
+                        <input type="text" id="otp5" maxlength="1" class="otp-input">
+                        <input type="text" id="otp6" maxlength="1" class="otp-input">
+                    </div>
+                    
+                    <div class="otp-timer">
+                        <i class="fas fa-clock"></i>
+                        <span id="otpTimer">05:00</span>
+                    </div>
+                    
+                    <div class="resend-otp">
+                        Didn't receive OTP? 
+                        <a href="#" id="resendOtpLink">Resend OTP</a>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" class="auth-btn back-btn">Back</button>
+                        <button type="button" class="auth-btn verify-otp-btn">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Verify OTP</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Reset Password -->
+                <div class="step" id="step3" style="display: none;">
+                    <div class="step-title">Set New Password</div>
+                    <div class="step-description">Create a strong new password for your account</div>
+                    
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" id="newPassword" placeholder="New Password" required>
+                        <button type="button" class="toggle-password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="password-strength">
+                        <div class="strength-bar">
+                            <div class="strength-fill" id="strengthFill"></div>
+                        </div>
+                        <span id="strengthText">Password strength</span>
+                    </div>
+                    
+                    <div class="password-requirements">
+                        <p><i class="fas fa-check-circle"></i> At least 8 characters</p>
+                        <p><i class="fas fa-check-circle"></i> Include uppercase & lowercase</p>
+                        <p><i class="fas fa-check-circle"></i> Include numbers</p>
+                    </div>
+                    
+                    <div class="input-group">
+                        <div class="input-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <input type="password" id="confirmNewPassword" placeholder="Confirm Password" required>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" class="auth-btn back-btn">Back</button>
+                        <button type="button" class="auth-btn reset-password-btn">
+                            <i class="fas fa-save"></i>
+                            <span>Reset Password</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <div class="notification-content">
+            <i class="notification-icon"></i>
+            <p id="notification-text"></p>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="spinner">
+                <div class="spinner-circle"></div>
+                <div class="spinner-circle"></div>
+                <div class="spinner-circle"></div>
+                <div class="spinner-circle"></div>
+            </div>
+            <p id="loadingMessage">Loading...</p>
+        </div>
+    </div>
+
+    <script src="{% static 'admin-side/login.js' %}"></script>
+    <script>
+        // Function to get CSRF token
+        function getCSRFToken() {
+            const token = document.querySelector('[name=csrfmiddlewaretoken]');
+            return token ? token.value : '';
+        }
+        
+        // Expose to window for debugging
+        window.getCSRFToken = getCSRFToken;
+
+        // Additional JavaScript for checkbox functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Make sure checkbox is visible and clickable
+            const acceptTerms = document.getElementById('acceptTerms');
+            const termsLabel = document.querySelector('.terms-checkbox');
+            
+            if (acceptTerms && termsLabel) {
+                // Ensure checkbox is visible
+                acceptTerms.style.opacity = '0';
+                acceptTerms.style.position = 'absolute';
+                acceptTerms.style.cursor = 'pointer';
+                
+                // Add click event to the entire label
+                termsLabel.addEventListener('click', function(e) {
+                    // Don't toggle if clicking on a link
+                    if (e.target.tagName === 'A') {
+                        e.stopPropagation();
+                        return;
+                    }
+                    
+                    acceptTerms.checked = !acceptTerms.checked;
+                    
+                    // Trigger change event
+                    acceptTerms.dispatchEvent(new Event('change'));
+                    
+                    // Visual feedback
+                    const checkmark = this.querySelector('.checkmark');
+                    if (checkmark) {
+                        checkmark.style.transform = 'scale(1.1)';
+                        setTimeout(() => {
+                            checkmark.style.transform = 'scale(1)';
+                        }, 200);
+                    }
+                });
+                
+                // Add keyboard support
+                acceptTerms.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        this.checked = !this.checked;
+                        this.dispatchEvent(new Event('change'));
+                    }
+                });
+                
+                // Add focus styles
+                acceptTerms.addEventListener('focus', function() {
+                    termsLabel.style.outline = '2px solid #1a6baf';
+                    termsLabel.style.outlineOffset = '2px';
+                });
+                
+                acceptTerms.addEventListener('blur', function() {
+                    termsLabel.style.outline = 'none';
+                });
+            }
+            
+            // Handle Terms and Privacy Policy links
+            const termLinks = document.querySelectorAll('.terms-checkbox a');
+            termLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent checkbox toggling
+                    // You can add modal or page navigation here
+                    console.log('Opening:', this.textContent);
+                    // For now, just show a notification
+                    showNotification(`Opening ${this.textContent}...`, 'info', 2000);
+                });
+            });
+            
+            // Function to show notification (reuse from login.js)
+            window.showNotification = function(message, type = 'info', duration = 5000) {
+                const notification = document.getElementById('notification');
+                const notificationText = document.getElementById('notification-text');
+                if (!notification || !notificationText) return;
+                
+                notification.className = 'notification ' + type;
+                notificationText.textContent = message;
+                
+                const iconMap = {
+                    success: 'fas fa-check-circle',
+                    error: 'fas fa-exclamation-circle',
+                    warning: 'fas fa-exclamation-triangle',
+                    info: 'fas fa-info-circle'
+                };
+                
+                let icon = notification.querySelector('.notification-icon');
+                if (!icon) {
+                    icon = document.createElement('i');
+                    icon.className = 'notification-icon';
+                    notification.insertBefore(icon, notificationText);
+                }
+                icon.className = 'notification-icon ' + (iconMap[type] || iconMap.info);
+                
+                notification.classList.add('show');
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, duration);
+            };
+        });
+    </script>
+</body>
+</html>
