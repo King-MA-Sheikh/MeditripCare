@@ -12,6 +12,8 @@ const DOCTORS_API = `${BASE_URL}/api/doctors`;
 const HOSPITALS_API = `${BASE_URL}/api/hospitals`;
 const PROFILE_API = `${BASE_URL}/api/profile`;
 const ADMIN_PROFILE_API = `${PROFILE_API}/admin-data`;
+const DOCTORS_STATS_API = `${BASE_URL}/api/doctors/stats/`;
+const HOSPITALS_STATS_API = `${BASE_URL}/api/hospitals/stats/`;
 
 // DOM Elements
 const menuToggle = document.getElementById('menu-toggle');
@@ -944,7 +946,7 @@ async function loadDashboardData() {
 // Load dashboard statistics
 async function loadDashboardStats() {
     try {
-        // Try dashboard stats API
+        // Try dashboard stats API first
         const response = await fetch(`${DASHBOARD_API}/stats/`);
         if (response.ok) {
             const data = await response.json();
@@ -954,18 +956,18 @@ async function loadDashboardStats() {
             }
         }
         
-        // Fallback to individual stats
-        const [patientsResponse, appointmentsResponse, doctorsResponse, hospitalsResponse] = await Promise.all([
+        // Fallback: fetch individual stats
+        const [patientsResponse, appointmentsResponse] = await Promise.all([
             fetch(`${PATIENTS_API}/stats/`),
-            fetch(`${APPOINTMENTS_API}/stats/`),
-            fetch(`${DOCTORS_API}/stats/`),
-            fetch(`${HOSPITALS_API}/stats/`)
+            fetch(`${APPOINTMENTS_API}/stats/`)
         ]);
         
         const patientsData = patientsResponse.ok ? await patientsResponse.json() : {};
         const appointmentsData = appointmentsResponse.ok ? await appointmentsResponse.json() : {};
-        const doctorsData = doctorsResponse.ok ? await doctorsResponse.json() : {};
-        const hospitalsData = hospitalsResponse.ok ? await hospitalsResponse.json() : {};
+        
+        // Load doctor and hospital stats separately
+        await loadDoctorsStats();
+        await loadHospitalsStats();
         
         const stats = {
             total_patients: patientsData.total_patients || 0,
@@ -974,134 +976,253 @@ async function loadDashboardStats() {
             today_appointments: appointmentsData.today_appointments || 0,
             new_patients_today: patientsData.new_patients_today || 0,
             new_appointments_today: appointmentsData.new_appointments_today || 0,
-            total_doctors: doctorsData.total_doctors || 0,
-            active_doctors: doctorsData.active_doctors || 0,
-            featured_doctors: doctorsData.featured_doctors || 0,
-            total_hospitals: hospitalsData.total_hospitals || 0,
-            published_hospitals: hospitalsData.published_hospitals || 0,
-            draft_hospitals: hospitalsData.draft_hospitals || 0
+            total_doctors: totalDoctors,
+            active_doctors: activeDoctors,
+            featured_doctors: featuredDoctors,
+            total_hospitals: totalHospitals,
+            published_hospitals: publishedHospitals,
+            draft_hospitals: draftHospitals
         };
         
         updateDashboardStats({ stats: stats });
         
     } catch (error) {
         console.error('Error loading dashboard stats:', error);
-        updateDashboardStats({ 
-            stats: {
-                total_patients: 0,
-                active_patients: 0,
-                total_appointments: 0,
-                today_appointments: 0,
-                new_patients_today: 0,
-                new_appointments_today: 0,
-                total_doctors: 0,
-                active_doctors: 0,
-                featured_doctors: 0,
-                total_hospitals: 0,
-                published_hospitals: 0,
-                draft_hospitals: 0
-            }
-        });
     }
 }
 
 // Load doctors statistics
 async function loadDoctorsStats() {
     try {
-        const response = await fetch(`${DOCTORS_API}/stats/`);
+        console.log('Loading doctors stats...');
+        const response = await fetch(`${DOCTORS_API}/admin/`);
+        
         if (response.ok) {
             const data = await response.json();
+            console.log('Doctors data received:', data);
+            
             if (data.success) {
-                totalDoctors = data.total_doctors || 0;
-                activeDoctors = data.active_doctors || 0;
-                featuredDoctors = data.featured_doctors || 0;
+                // Extract stats from the data
+                const doctors = data.doctors || [];
+                totalDoctors = doctors.length;
+                activeDoctors = doctors.filter(d => d.is_active).length;
+                featuredDoctors = doctors.filter(d => d.is_featured).length;
                 
-                updateDoctorStats(data);
-                updateSidebarDoctorCount(totalDoctors);
-                return;
+                console.log('Doctor stats:', { totalDoctors, activeDoctors, featuredDoctors });
+                
+                // Update the dashboard with doctor stats
+                updateDoctorStatsInDashboard({
+                    total_doctors: totalDoctors,
+                    active_doctors: activeDoctors,
+                    featured_doctors: featuredDoctors,
+                    new_this_month: doctors.filter(d => {
+                        const created = new Date(d.created_at);
+                        const now = new Date();
+                        return created.getMonth() === now.getMonth() && 
+                               created.getFullYear() === now.getFullYear();
+                    }).length
+                });
+                
+                return true;
             }
         }
         
-        // Fallback: fetch all doctors and calculate stats
-        const responseAll = await fetch(`${DOCTORS_API}/?limit=1000`);
-        if (responseAll.ok) {
-            const data = await responseAll.json();
-            const doctors = data.doctors || [];
+        // Fallback to stats endpoint if admin endpoint fails
+        const statsResponse = await fetch(`${DOCTORS_API}/stats/`);
+        if (statsResponse.ok) {
+            const statsData = await statsResponse.json();
+            if (statsData.success) {
+                updateDoctorStatsInDashboard(statsData);
+                return true;
+            }
+        }
+        
+        // If all else fails, try to fetch all doctors and calculate stats manually
+        const allDoctorsResponse = await fetch(`${DOCTORS_API}/list/?limit=1000`);
+        if (allDoctorsResponse.ok) {
+            const allData = await allDoctorsResponse.json();
+            const doctors = allData.doctors || [];
             
-            totalDoctors = doctors.length;
-            activeDoctors = doctors.filter(d => d.is_active).length;
-            featuredDoctors = doctors.filter(d => d.is_featured).length;
-            
-            const stats = {
-                total_doctors: totalDoctors,
-                active_doctors: activeDoctors,
-                featured_doctors: featuredDoctors,
-                verified_doctors: doctors.filter(d => d.is_verified).length,
+            updateDoctorStatsInDashboard({
+                total_doctors: doctors.length,
+                active_doctors: doctors.filter(d => d.is_active).length,
+                featured_doctors: doctors.filter(d => d.is_featured).length,
                 new_this_month: doctors.filter(d => {
                     const created = new Date(d.created_at);
                     const now = new Date();
                     return created.getMonth() === now.getMonth() && 
                            created.getFullYear() === now.getFullYear();
-                }).length,
-                top_specializations: getTopSpecializations(doctors)
-            };
-            
-            updateDoctorStats(stats);
-            updateSidebarDoctorCount(totalDoctors);
+                }).length
+            });
+            return true;
         }
         
     } catch (error) {
         console.error('Error loading doctor stats:', error);
+        // Set default values
+        updateDoctorStatsInDashboard({
+            total_doctors: 0,
+            active_doctors: 0,
+            featured_doctors: 0,
+            new_this_month: 0
+        });
+        return false;
     }
 }
 
 // Load hospitals statistics
 async function loadHospitalsStats() {
     try {
-        const response = await fetch(`${HOSPITALS_API}/stats/`);
+        console.log('Loading hospitals stats...');
+        const response = await fetch(`${HOSPITALS_API}/admin/`);
+        
         if (response.ok) {
             const data = await response.json();
+            console.log('Hospitals data received:', data);
+            
             if (data.success) {
-                totalHospitals = data.total_hospitals || 0;
-                publishedHospitals = data.published_hospitals || 0;
-                draftHospitals = data.draft_hospitals || 0;
+                const hospitals = data.hospitals || [];
+                totalHospitals = hospitals.length;
+                publishedHospitals = hospitals.filter(h => h.status === 'published').length;
+                draftHospitals = hospitals.filter(h => h.status === 'draft').length;
                 
-                updateHospitalStats(data);
-                updateSidebarHospitalCount(totalHospitals);
-                return;
+                console.log('Hospital stats:', { totalHospitals, publishedHospitals, draftHospitals });
+                
+                // Update the dashboard with hospital stats
+                updateHospitalStatsInDashboard({
+                    total_hospitals: totalHospitals,
+                    published_hospitals: publishedHospitals,
+                    draft_hospitals: draftHospitals,
+                    new_this_month: hospitals.filter(h => {
+                        const created = new Date(h.created_at);
+                        const now = new Date();
+                        return created.getMonth() === now.getMonth() && 
+                               created.getFullYear() === now.getFullYear();
+                    }).length
+                });
+                
+                return true;
             }
         }
         
-        // Fallback: fetch all hospitals and calculate stats
-        const responseAll = await fetch(`${HOSPITALS_API}/?limit=1000`);
-        if (responseAll.ok) {
-            const data = await responseAll.json();
-            const hospitals = data.hospitals || [];
+        // Fallback to stats endpoint if admin endpoint fails
+        const statsResponse = await fetch(`${HOSPITALS_API}/stats/`);
+        if (statsResponse.ok) {
+            const statsData = await statsResponse.json();
+            if (statsData.success) {
+                updateHospitalStatsInDashboard(statsData);
+                return true;
+            }
+        }
+        
+        // If all else fails, try to fetch all hospitals and calculate stats manually
+        const allHospitalsResponse = await fetch(`${HOSPITALS_API}/list/?limit=1000`);
+        if (allHospitalsResponse.ok) {
+            const allData = await allHospitalsResponse.json();
+            const hospitals = allData.hospitals || [];
             
-            totalHospitals = hospitals.length;
-            publishedHospitals = hospitals.filter(h => h.status === 'published').length;
-            draftHospitals = hospitals.filter(h => h.status === 'draft').length;
-            
-            const stats = {
-                total_hospitals: totalHospitals,
-                published_hospitals: publishedHospitals,
-                draft_hospitals: draftHospitals,
+            updateHospitalStatsInDashboard({
+                total_hospitals: hospitals.length,
+                published_hospitals: hospitals.filter(h => h.status === 'published').length,
+                draft_hospitals: hospitals.filter(h => h.status === 'draft').length,
                 new_this_month: hospitals.filter(h => {
                     const created = new Date(h.created_at);
                     const now = new Date();
                     return created.getMonth() === now.getMonth() && 
                            created.getFullYear() === now.getFullYear();
-                }).length,
-                top_specialties: getTopHospitalSpecialties(hospitals)
-            };
-            
-            updateHospitalStats(stats);
-            updateSidebarHospitalCount(totalHospitals);
+                }).length
+            });
+            return true;
         }
         
     } catch (error) {
         console.error('Error loading hospital stats:', error);
+        // Set default values
+        updateHospitalStatsInDashboard({
+            total_hospitals: 0,
+            published_hospitals: 0,
+            draft_hospitals: 0,
+            new_this_month: 0
+        });
+        return false;
     }
+}
+
+function updateDoctorStatsInDashboard(stats) {
+    console.log('Updating doctor stats in dashboard:', stats);
+    
+    // Update main stat cards
+    const totalDoctorsElement = document.getElementById('totalDoctors');
+    if (totalDoctorsElement) {
+        const currentValue = parseInt(totalDoctorsElement.textContent) || 0;
+        if (currentValue !== stats.total_doctors) {
+            animateNumber(totalDoctorsElement, stats.total_doctors || 0);
+        }
+    }
+    
+    // Update active doctors if element exists
+    const activeDoctorsElement = document.getElementById('activeDoctors');
+    if (activeDoctorsElement) {
+        activeDoctorsElement.textContent = stats.active_doctors || 0;
+    }
+    
+    // Update featured doctors if element exists
+    const featuredDoctorsElement = document.getElementById('featuredDoctors');
+    if (featuredDoctorsElement) {
+        featuredDoctorsElement.textContent = stats.featured_doctors || 0;
+    }
+    
+    // Update doctor change percentage
+    const doctorChangeElement = document.getElementById('doctorChange');
+    if (doctorChangeElement) {
+        const change = stats.new_this_month > 0 ? `+${stats.new_this_month}` : '0';
+        doctorChangeElement.textContent = change;
+        if (stats.new_this_month > 0) {
+            doctorChangeElement.classList.add('up');
+        }
+    }
+    
+    // Update sidebar doctor count
+    updateSidebarDoctorCount(stats.total_doctors || 0);
+}
+
+// Add this new function to update hospital stats in the dashboard:
+function updateHospitalStatsInDashboard(stats) {
+    console.log('Updating hospital stats in dashboard:', stats);
+    
+    // Update main stat cards
+    const totalHospitalsElement = document.getElementById('totalHospitals');
+    if (totalHospitalsElement) {
+        const currentValue = parseInt(totalHospitalsElement.textContent) || 0;
+        if (currentValue !== stats.total_hospitals) {
+            animateNumber(totalHospitalsElement, stats.total_hospitals || 0);
+        }
+    }
+    
+    // Update published hospitals if element exists
+    const publishedHospitalsElement = document.getElementById('publishedHospitals');
+    if (publishedHospitalsElement) {
+        publishedHospitalsElement.textContent = stats.published_hospitals || 0;
+    }
+    
+    // Update draft hospitals if element exists
+    const draftHospitalsElement = document.getElementById('draftHospitals');
+    if (draftHospitalsElement) {
+        draftHospitalsElement.textContent = stats.draft_hospitals || 0;
+    }
+    
+    // Update hospital change
+    const hospitalChangeElement = document.getElementById('hospitalChange');
+    if (hospitalChangeElement) {
+        const change = stats.new_this_month > 0 ? `+${stats.new_this_month}` : '0';
+        hospitalChangeElement.textContent = change;
+        if (stats.new_this_month > 0) {
+            hospitalChangeElement.classList.add('up');
+        }
+    }
+    
+    // Update sidebar hospital count
+    updateSidebarHospitalCount(stats.total_hospitals || 0);
 }
 
 // Helper function to get top doctor specializations

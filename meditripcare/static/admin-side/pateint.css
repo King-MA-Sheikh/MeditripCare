@@ -2567,3 +2567,1524 @@ body {
     margin-left: 8px;
     vertical-align: middle;
 }
+
+
+/* ===== ENHANCED RESPONSIVE STYLES FOR ALL SCREEN SIZES ===== */
+
+/* Extra Large Screens (1400px and above) */
+@media (min-width: 1400px) {
+    main {
+        max-width: 1600px;
+        padding: 0 40px;
+    }
+
+    .header-container {
+        max-width: 1600px;
+    }
+
+    .patient-stats,
+    .appointment-stats {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 25px;
+    }
+
+    .stat-card {
+        padding: 25px;
+    }
+
+    .stat-icon {
+        width: 60px;
+        height: 60px;
+    }
+
+    .stat-icon i {
+        font-size: 28px;
+    }
+
+    .stat-info h3 {
+        font-size: 28px;
+    }
+
+    .patient-table th,
+    .patient-table td {
+        padding: 18px 24px;
+        font-size: 15px;
+    }
+}
+
+/* Large Screens (1200px - 1399px) */
+@media (min-width: 1200px) and (max-width: 1399px) {
+    .appointment-management {
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+    }
+
+    .upcoming-appointments {
+        height: 550px;
+    }
+
+    .appointments-list {
+        max-height: calc(550px - 100px);
+    }
+}
+
+/* Medium-Large Screens (992px - 1199px) */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .header-container {
+        padding: 15px 0;
+    }
+
+    .nav-links {
+        gap: 20px;
+    }
+
+    .patient-actions {
+        flex-wrap: wrap;
+    }
+
+    .search-bar {
+        max-width: 350px;
+    }
+
+    .date-filter-section {
+        width: 100%;
+        margin-top: 15px;
+    }
+
+    .appointment-management {
+        gap: 20px;
+    }
+
+    .upcoming-appointments {
+        height: 500px;
+    }
+
+    .patient-stats,
+    .appointment-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .contacts-table-container {
+        overflow-x: auto;
+    }
+
+    .contacts-table {
+        min-width: 900px;
+    }
+}
+
+/* Tablet Landscape (768px - 991px) */
+@media (min-width: 768px) and (max-width: 991px) {
+    /* Header */
+    .header-container {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+        padding: 15px 0;
+    }
+
+    .logo {
+        justify-content: center;
+    }
+
+    .nav-links {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-links a {
+        padding: 6px 12px;
+        font-size: 14px;
+    }
+
+    /* Main Content */
+    main {
+        padding: 0 20px;
+        margin: 20px auto;
+    }
+
+    /* Patient Section */
+    .patient-section,
+    .appointment-section {
+        padding: 20px;
+    }
+
+    .patient-section h1,
+    .appointment-section h2 {
+        font-size: 24px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+
+    .header-actions {
+        width: 100%;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .export-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    /* Patient Actions */
+    .patient-actions {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .add-patient-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .search-bar {
+        max-width: 100%;
+    }
+
+    .status-filter {
+        width: 100%;
+    }
+
+    /* Date Filter Section */
+    .date-filter-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .date-input-group {
+        width: 100%;
+    }
+
+    .date-input-group input,
+    .date-range-filter {
+        width: 100%;
+    }
+
+    .clear-date-btn {
+        width: 100%;
+    }
+
+    /* Table */
+    .table-container {
+        height: 350px;
+    }
+
+    .patient-table {
+        min-width: 800px;
+    }
+
+    .patient-table th,
+    .patient-table td {
+        padding: 12px 15px;
+        font-size: 13px;
+    }
+
+    /* Stats */
+    .patient-stats,
+    .appointment-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .stat-card {
+        padding: 15px;
+    }
+
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+    }
+
+    .stat-icon i {
+        font-size: 20px;
+    }
+
+    .stat-info h3 {
+        font-size: 20px;
+    }
+
+    /* Appointment Management */
+    .appointment-management {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .appointment-form-container {
+        padding: 20px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .upcoming-appointments {
+        height: 450px;
+    }
+
+    .appointments-list {
+        max-height: calc(450px - 100px);
+    }
+
+    .appointment-item {
+        padding: 12px;
+    }
+
+    /* Contacts Section */
+    .contacts-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+    }
+
+    .contacts-stats {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .stat-badge {
+        flex: 1;
+        min-width: 100px;
+    }
+
+    .contacts-filters > div {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .contacts-filters select,
+    .contacts-filters input,
+    .contacts-filters button {
+        width: 100%;
+    }
+
+    .contacts-table-container {
+        overflow-x: auto;
+    }
+
+    .contacts-table {
+        min-width: 800px;
+    }
+
+    /* Modal */
+    .modal {
+        width: 90%;
+        max-width: 500px;
+        padding: 25px;
+        margin: 20px;
+    }
+
+    .form-actions {
+        flex-direction: row;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        flex: 1;
+    }
+
+    /* Scroll to Top */
+    .scroll-to-top {
+        bottom: 20px;
+        right: 20px;
+        padding: 10px 16px;
+    }
+
+    .scroll-to-top span {
+        display: none;
+    }
+
+    .scroll-to-top i {
+        font-size: 20px;
+        margin: 0;
+    }
+}
+
+/* Tablet Portrait & Large Phones (576px - 767px) */
+@media (min-width: 576px) and (max-width: 767px) {
+    /* Header */
+    .header-container {
+        flex-direction: column;
+        gap: 12px;
+        padding: 12px 0;
+    }
+
+    .logo {
+        justify-content: center;
+    }
+
+    .logo-image {
+        width: 40px;
+        height: 40px;
+    }
+
+    .logo-text {
+        font-size: 18px;
+    }
+
+    .nav-links {
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .nav-links a {
+        padding: 5px 10px;
+        font-size: 13px;
+    }
+
+    .nav-links a i {
+        margin-right: 4px;
+    }
+
+    /* Main Content */
+    main {
+        padding: 0 15px;
+        margin: 15px auto;
+        gap: 25px;
+    }
+
+    /* Patient Section */
+    .patient-section,
+    .appointment-section {
+        padding: 15px;
+    }
+
+    .patient-section h1,
+    .appointment-section h2 {
+        font-size: 22px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+
+    .header-actions {
+        width: 100%;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .export-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    /* Patient Actions */
+    .patient-actions {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .add-patient-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 10px;
+    }
+
+    .search-bar {
+        max-width: 100%;
+        padding: 10px 15px;
+    }
+
+    .status-filter {
+        width: 100%;
+        padding: 10px 15px;
+    }
+
+    /* Date Filter Section */
+    .date-filter-section {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 12px;
+        background: #f8fafc;
+        border-radius: 10px;
+    }
+
+    .date-input-group {
+        width: 100%;
+    }
+
+    .date-input-group label {
+        margin-bottom: 4px;
+    }
+
+    .date-input-group input,
+    .date-range-filter {
+        width: 100%;
+        padding: 10px;
+    }
+
+    .clear-date-btn {
+        width: 100%;
+        padding: 10px;
+    }
+
+    /* Table */
+    .table-wrapper {
+        margin: 0 -5px;
+    }
+
+    .table-container {
+        height: 300px;
+        border-radius: 6px;
+    }
+
+    .patient-table {
+        min-width: 700px;
+    }
+
+    .patient-table th,
+    .patient-table td {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .patient-avatar {
+        width: 32px;
+        height: 32px;
+    }
+
+    .patient-avatar i {
+        font-size: 16px;
+    }
+
+    .status-badge {
+        padding: 4px 8px;
+        font-size: 11px;
+        min-width: 60px;
+    }
+
+    .action-buttons {
+        gap: 4px;
+    }
+
+    .btn {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+
+    .btn i {
+        font-size: 12px;
+    }
+
+    /* Stats */
+    .patient-stats,
+    .appointment-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .stat-icon i {
+        font-size: 18px;
+    }
+
+    .stat-info h3 {
+        font-size: 18px;
+    }
+
+    .stat-info p {
+        font-size: 12px;
+    }
+
+    /* Appointment Form */
+    .appointment-form-container {
+        padding: 15px;
+    }
+
+    .appointment-form-container h3 {
+        font-size: 16px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .form-group {
+        margin-bottom: 12px;
+    }
+
+    .form-group label {
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+
+    .book-appointment-btn {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    /* Upcoming Appointments */
+    .upcoming-appointments {
+        height: 400px;
+        padding: 15px;
+    }
+
+    .upcoming-appointments .section-header {
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+    }
+
+    .upcoming-appointments h3 {
+        font-size: 16px;
+    }
+
+    .view-all-btn {
+        padding: 5px 10px;
+        font-size: 12px;
+    }
+
+    .appointments-list {
+        max-height: calc(400px - 80px);
+    }
+
+    .appointment-item {
+        padding: 12px;
+    }
+
+    .appointment-header h4 {
+        font-size: 14px;
+    }
+
+    .patient-info p {
+        font-size: 12px;
+    }
+
+    .appointment-time {
+        padding: 3px 8px;
+        font-size: 11px;
+    }
+
+    .appointment-details {
+        font-size: 12px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+    }
+
+    .appointment-status {
+        align-self: flex-start;
+    }
+
+    .appointment-actions {
+        flex-direction: row;
+        gap: 6px;
+    }
+
+    .appointment-action-btn {
+        flex: 1;
+        padding: 6px;
+        font-size: 11px;
+        justify-content: center;
+    }
+
+    /* Contacts Section */
+    .contacts-section {
+        padding: 15px;
+    }
+
+    .contacts-section h2 {
+        font-size: 22px;
+        margin-bottom: 15px;
+    }
+
+    .contacts-header {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .contacts-stats {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .stat-badge {
+        flex: 1;
+        min-width: calc(33.33% - 8px);
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    .stat-badge i {
+        font-size: 14px;
+    }
+
+    .stat-badge span {
+        font-size: 14px;
+    }
+
+    .refresh-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .contacts-filters {
+        padding: 12px;
+    }
+
+    .contacts-filters > div {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .contacts-filters select,
+    .contacts-filters input,
+    .contacts-filters button {
+        width: 100%;
+    }
+
+    .contacts-table-container {
+        overflow-x: auto;
+        margin: 0 -5px;
+    }
+
+    .contacts-table {
+        min-width: 700px;
+    }
+
+    .contacts-table th,
+    .contacts-table td {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .type-badge {
+        padding: 3px 6px;
+        font-size: 11px;
+    }
+
+    .contact-actions .action-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 14px;
+    }
+
+    /* Empty States */
+    .empty-state,
+    .empty-appointments,
+    .empty-contacts {
+        padding: 30px 15px;
+    }
+
+    .empty-state i,
+    .empty-appointments i,
+    .empty-contacts i {
+        font-size: 40px;
+    }
+
+    .empty-state h3,
+    .empty-appointments p,
+    .empty-contacts p {
+        font-size: 16px;
+    }
+
+    .empty-state p,
+    .empty-appointments small,
+    .empty-contacts small {
+        font-size: 13px;
+    }
+
+    /* Modal */
+    .modal-overlay .modal {
+        width: 95%;
+        max-width: 450px;
+        padding: 20px;
+        margin: 15px;
+    }
+
+    .modal-header h2 {
+        font-size: 20px;
+    }
+
+    .close-modal {
+        font-size: 20px;
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        width: 100%;
+        padding: 10px;
+    }
+
+    /* Footer */
+    .main-footer {
+        padding: 20px 0;
+        font-size: 12px;
+    }
+
+    .footer-links {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .footer-links a {
+        font-size: 12px;
+    }
+
+    /* Quick Date Buttons */
+    .quick-date-buttons {
+        flex-wrap: wrap;
+    }
+
+    .quick-date-btn,
+    .clear-all-btn {
+        flex: 1;
+        min-width: calc(50% - 4px);
+        justify-content: center;
+    }
+
+    /* Scroll to Top */
+    .scroll-to-top {
+        bottom: 15px;
+        right: 15px;
+        padding: 8px 12px;
+        border-radius: 40px;
+    }
+
+    .scroll-to-top span {
+        display: none;
+    }
+
+    .scroll-to-top i {
+        font-size: 18px;
+        margin: 0;
+    }
+}
+
+/* Small Phones (375px - 575px) */
+@media (min-width: 375px) and (max-width: 575px) {
+    /* Header */
+    .header-container {
+        padding: 10px 0;
+    }
+
+    .logo-image {
+        width: 35px;
+        height: 35px;
+    }
+
+    .logo-text {
+        font-size: 16px;
+    }
+
+    .nav-links {
+        gap: 5px;
+    }
+
+    .nav-links a {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+
+    .nav-links a i {
+        margin-right: 3px;
+        font-size: 12px;
+    }
+
+    /* Main Content */
+    main {
+        padding: 0 10px;
+        margin: 10px auto;
+        gap: 20px;
+    }
+
+    /* Patient Section */
+    .patient-section,
+    .appointment-section {
+        padding: 12px;
+    }
+
+    .patient-section h1,
+    .appointment-section h2 {
+        font-size: 20px;
+    }
+
+    .section-header {
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+    }
+
+    .header-actions {
+        gap: 6px;
+    }
+
+    .export-btn {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    .export-btn i {
+        font-size: 14px;
+    }
+
+    /* Patient Actions */
+    .add-patient-btn {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    .search-bar,
+    .status-filter {
+        padding: 8px 12px;
+        font-size: 13px;
+    }
+
+    /* Date Filter Section */
+    .date-filter-section {
+        padding: 10px;
+    }
+
+    .date-input-group input,
+    .date-range-filter,
+    .clear-date-btn {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    /* Table */
+    .table-container {
+        height: 280px;
+    }
+
+    .patient-table {
+        min-width: 650px;
+    }
+
+    .patient-table th,
+    .patient-table td {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .patient-avatar {
+        width: 28px;
+        height: 28px;
+    }
+
+    .patient-avatar i {
+        font-size: 14px;
+    }
+
+    .status-badge {
+        padding: 3px 6px;
+        font-size: 10px;
+        min-width: 50px;
+    }
+
+    /* Stats */
+    .patient-stats,
+    .appointment-stats {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 10px;
+    }
+
+    .stat-icon {
+        width: 35px;
+        height: 35px;
+    }
+
+    .stat-icon i {
+        font-size: 16px;
+    }
+
+    .stat-info h3 {
+        font-size: 16px;
+    }
+
+    .stat-info p {
+        font-size: 11px;
+    }
+
+    /* Appointment Form */
+    .appointment-form-container {
+        padding: 12px;
+    }
+
+    .appointment-form-container h3 {
+        font-size: 15px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .book-appointment-btn {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    /* Upcoming Appointments */
+    .upcoming-appointments {
+        height: 380px;
+        padding: 12px;
+    }
+
+    .appointments-list {
+        max-height: calc(380px - 70px);
+    }
+
+    .appointment-item {
+        padding: 10px;
+    }
+
+    .appointment-header h4 {
+        font-size: 13px;
+    }
+
+    .patient-info p {
+        font-size: 11px;
+    }
+
+    .appointment-time {
+        font-size: 10px;
+    }
+
+    .appointment-details {
+        font-size: 11px;
+    }
+
+    .appointment-action-btn {
+        padding: 4px;
+        font-size: 10px;
+    }
+
+    /* Contacts Section */
+    .contacts-section {
+        padding: 12px;
+    }
+
+    .contacts-section h2 {
+        font-size: 20px;
+    }
+
+    .stat-badge {
+        min-width: 100%;
+        justify-content: center;
+    }
+
+    .contacts-table {
+        min-width: 650px;
+    }
+
+    .contacts-table th,
+    .contacts-table td {
+        padding: 8px;
+        font-size: 11px;
+    }
+
+    /* Modal */
+    .modal {
+        padding: 15px;
+    }
+
+    .modal-header h2 {
+        font-size: 18px;
+    }
+
+    .form-group label {
+        font-size: 12px;
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    /* Pagination */
+    .pagination {
+        flex-direction: column;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .pagination button {
+        width: 100%;
+        padding: 8px;
+    }
+
+    /* Footer */
+    .main-footer {
+        padding: 15px 0;
+        font-size: 11px;
+    }
+
+    .footer-links {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .footer-links a {
+        font-size: 11px;
+    }
+
+    /* Quick Date Buttons */
+    .quick-date-btn,
+    .clear-all-btn {
+        min-width: 100%;
+    }
+
+    /* Notification */
+    .notification {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+}
+
+/* Very Small Phones (below 375px) */
+@media (max-width: 374px) {
+    /* Header */
+    .header-container {
+        padding: 8px 0;
+    }
+
+    .logo-image {
+        width: 30px;
+        height: 30px;
+    }
+
+    .logo-text {
+        font-size: 14px;
+    }
+
+    .nav-links {
+        gap: 3px;
+    }
+
+    .nav-links a {
+        padding: 3px 6px;
+        font-size: 11px;
+    }
+
+    .nav-links a i {
+        display: none;
+    }
+
+    /* Main Content */
+    main {
+        padding: 0 8px;
+        margin: 8px auto;
+        gap: 15px;
+    }
+
+    /* Patient Section */
+    .patient-section,
+    .appointment-section {
+        padding: 10px;
+    }
+
+    .patient-section h1,
+    .appointment-section h2 {
+        font-size: 18px;
+    }
+
+    .header-actions {
+        flex-direction: column;
+    }
+
+    .export-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Table */
+    .patient-table {
+        min-width: 500px;
+    }
+
+    .patient-table th,
+    .patient-table td {
+        padding: 6px 8px;
+        font-size: 10px;
+    }
+
+    .action-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    /* Stats */
+    .patient-stats,
+    .appointment-stats {
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 8px;
+    }
+
+    .stat-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .stat-info h3 {
+        font-size: 14px;
+    }
+
+    .stat-info p {
+        font-size: 10px;
+    }
+
+    /* Appointment Form */
+    .appointment-form-container {
+        padding: 10px;
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .book-appointment-btn {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    /* Upcoming Appointments */
+    .upcoming-appointments {
+        height: 350px;
+        padding: 10px;
+    }
+
+    .appointment-item {
+        padding: 8px;
+    }
+
+    .appointment-header {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .appointment-time {
+        align-self: flex-start;
+    }
+
+    .appointment-actions {
+        flex-direction: column;
+    }
+
+    /* Contacts Section */
+    .contacts-section {
+        padding: 10px;
+    }
+
+    .contacts-table {
+        min-width: 500px;
+    }
+
+    /* Modal */
+    .modal {
+        padding: 12px;
+    }
+
+    .modal-header h2 {
+        font-size: 16px;
+    }
+
+    .form-group input,
+    .form-group select {
+        padding: 6px;
+        font-size: 12px;
+    }
+
+    .form-actions {
+        gap: 8px;
+    }
+
+    .btn-cancel,
+    .btn-submit {
+        padding: 8px;
+        font-size: 13px;
+    }
+
+    /* Scroll to Top */
+    .scroll-to-top {
+        bottom: 10px;
+        right: 10px;
+        padding: 6px 10px;
+    }
+
+    .scroll-to-top i {
+        font-size: 16px;
+    }
+
+    /* Notification */
+    .notification {
+        top: 8px;
+        right: 8px;
+        left: 8px;
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    .notification i {
+        font-size: 14px;
+    }
+}
+
+/* Landscape Mode for Mobile Devices */
+@media (orientation: landscape) and (max-height: 600px) {
+    .loading-screen .loader-container {
+        padding: 20px;
+    }
+
+    .logo-circle {
+        width: 60px;
+        height: 60px;
+    }
+
+    .logo-circle i {
+        font-size: 30px;
+    }
+
+    .logo-text {
+        font-size: 24px;
+    }
+
+    .modal {
+        max-height: 85vh;
+    }
+
+    .upcoming-appointments {
+        height: 350px;
+    }
+
+    .appointments-list {
+        max-height: calc(350px - 80px);
+    }
+
+    /* Adjust table height for landscape */
+    .table-container {
+        height: 250px;
+    }
+
+    /* Better spacing for landscape */
+    .patient-section,
+    .appointment-section {
+        padding: 15px;
+    }
+
+    .patient-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .add-patient-btn {
+        width: auto;
+    }
+
+    .search-bar {
+        flex: 1;
+        min-width: 200px;
+    }
+
+    .status-filter {
+        width: auto;
+        min-width: 120px;
+    }
+
+    .date-filter-section {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .date-input-group {
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .date-range-filter {
+        width: auto;
+        min-width: 140px;
+    }
+
+    .clear-date-btn {
+        width: auto;
+    }
+}
+
+/* High-DPI Screens (Retina) */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    body {
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    .logo-image,
+    .patient-avatar {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .loading-screen,
+    header,
+    .patient-actions,
+    .date-filter-section,
+    .appointment-form-container,
+    .contacts-header,
+    .footer-links,
+    .scroll-to-top,
+    .modal-overlay,
+    .notification,
+    .action-buttons,
+    .btn,
+    .export-btn,
+    .add-patient-btn,
+    .delete-btn,
+    .edit-btn,
+    .appointment-actions {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+
+    .patient-section,
+    .appointment-section,
+    .contacts-section {
+        box-shadow: none;
+        border: 1px solid #ddd;
+        page-break-inside: avoid;
+    }
+
+    .table-container {
+        overflow: visible;
+        height: auto;
+    }
+
+    .patient-table,
+    .contacts-table {
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    .patient-table th,
+    .patient-table td,
+    .contacts-table th,
+    .contacts-table td {
+        border: 1px solid #ddd;
+        color: black;
+    }
+
+    .status-badge {
+        border: 1px solid #999;
+        background: none !important;
+        color: black !important;
+    }
+}
+
+/* Dark Mode Support (if needed) */
+@media (prefers-color-scheme: dark) {
+    /* Optional dark mode styles - can be enabled if needed */
+    /* Currently keeping light mode as default */
+}
+
+/* Accessibility - Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Fix for iOS input zoom */
+@media screen and (-webkit-min-device-pixel-ratio: 0) { 
+    select,
+    textarea,
+    input[type="text"],
+    input[type="tel"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"] {
+        font-size: 16px !important;
+    }
+}
+
+/* Ensure proper touch targets on mobile */
+@media (max-width: 768px) {
+    button,
+    .btn,
+    .action-btn,
+    .nav-links a,
+    .export-btn,
+    .add-patient-btn,
+    .view-all-btn,
+    .refresh-btn,
+    .close-modal,
+    .scroll-to-top {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    input,
+    select,
+    textarea {
+        font-size: 16px !important;
+    }
+}

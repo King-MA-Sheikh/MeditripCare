@@ -1,4 +1,4 @@
-// account_settings.js - UPDATED WITH DATABASE INTEGRATION
+// account_settings.js - COMPLETE WITH PROFILE SYNC AND DATABASE INTEGRATION
 
 document.addEventListener('DOMContentLoaded', function() {
     // ================ INITIALIZATION ================
@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     let currentModalAction = null;
     let currentModalData = null;
+    let profilePollingInterval = null;
     
     // ================ LOADING OVERLAY ================
     // Simulate loading delay
@@ -21,25 +22,235 @@ document.addEventListener('DOMContentLoaded', function() {
         loadUserData();
         initEventListeners();
         initializePreferences();
+        startProfilePolling();
         
         // Set security as default active section
         document.querySelector('[data-section="security"]').classList.add('active');
         document.getElementById('securitySection').classList.add('active');
     }, 1000);
     
+    // ================ PROFILE DATA MANAGEMENT ================
+
+    // Function to fetch latest profile data
+    async function fetchProfileData() {
+        try {
+            const response = await fetch('/api/profile/data/');
+            if (!response.ok) throw new Error('Failed to fetch profile data');
+            
+            const data = await response.json();
+            if (data.success) {
+                updateProfileDisplay(data.profile);
+                return data.profile;
+            }
+        } catch (error) {
+            console.error('Error fetching profile data:', error);
+        }
+        return null;
+    }
+
+    // Function to fetch admin profile data (for dashboard)
+    async function fetchAdminProfileData() {
+        try {
+            const response = await fetch('/api/profile/admin-data/');
+            if (!response.ok) throw new Error('Failed to fetch admin profile data');
+            
+            const data = await response.json();
+            if (data.success) {
+                updateProfileDisplay(data.profile);
+                return data.profile;
+            }
+        } catch (error) {
+            console.error('Error fetching admin profile data:', error);
+        }
+        return null;
+    }
+
+    // Function to update profile display in header
+    function updateProfileDisplay(profile) {
+        // Update name
+        const userNameEl = document.getElementById('currentUserName');
+        if (userNameEl) {
+            userNameEl.textContent = profile.fullName || profile.firstName + ' ' + profile.lastName || 'Admin User';
+        }
+
+        // Update role
+        const userRoleEl = document.getElementById('currentUserRole');
+        if (userRoleEl) {
+            userRoleEl.textContent = profile.designation || 'Admin';
+        }
+
+        // Update last login
+        const lastLoginEl = document.getElementById('lastLoginTime');
+        if (lastLoginEl) {
+            lastLoginEl.textContent = profile.lastLogin || 'Today, 10:30 AM';
+        }
+
+        // Update profile image
+        const avatarImg = document.getElementById('profileAvatar');
+        if (avatarImg) {
+            if (profile.profileImage) {
+                avatarImg.src = profile.profileImage + '?t=' + Date.now(); // Add timestamp to bypass cache
+            } else {
+                avatarImg.src = '/static/images/default-avatar.png';
+            }
+        }
+
+        // Update completion badge
+        const completionBadge = document.getElementById('profileCompletionBadge');
+        if (completionBadge && profile.profileCompletion !== undefined) {
+            completionBadge.setAttribute('data-completion', profile.profileCompletion);
+            const badgeSpan = completionBadge.querySelector('span');
+            if (badgeSpan) {
+                badgeSpan.textContent = profile.profileCompletion + '%';
+            }
+            
+            // Update badge color based on completion
+            if (profile.profileCompletion >= 80) {
+                completionBadge.style.background = '#10b981';
+            } else if (profile.profileCompletion >= 50) {
+                completionBadge.style.background = '#f59e0b';
+            } else {
+                completionBadge.style.background = '#ef4444';
+            }
+        }
+    }
+
+    // Function to start polling for profile updates
+    function startProfilePolling() {
+        // Clear existing interval
+        if (profilePollingInterval) {
+            clearInterval(profilePollingInterval);
+        }
+        
+        // Start new polling interval
+        profilePollingInterval = setInterval(() => {
+            fetchProfileData();
+        }, 30000); // 30 seconds
+    }
+
+    function stopProfilePolling() {
+        if (profilePollingInterval) {
+            clearInterval(profilePollingInterval);
+            profilePollingInterval = null;
+        }
+    }
+
+    // Listen for storage events (when profile is updated in another tab)
+    window.addEventListener('storage', function(e) {
+        if (e.key === 'profile_updated' && e.newValue) {
+            console.log('Profile updated in another tab, refreshing data...');
+            try {
+                const data = JSON.parse(e.newValue);
+                if (data.profile) {
+                    updateProfileDisplay(data.profile);
+                } else {
+                    fetchProfileData();
+                }
+            } catch (error) {
+                fetchProfileData();
+            }
+        }
+        
+        if (e.key === 'profile_image_updated' && e.newValue) {
+            console.log('Profile image updated in another tab, refreshing avatar...');
+            try {
+                const data = JSON.parse(e.newValue);
+                if (data.imageUrl) {
+                    const avatarImg = document.getElementById('profileAvatar');
+                    if (avatarImg) {
+                        avatarImg.src = data.imageUrl + '?t=' + Date.now();
+                    }
+                } else {
+                    fetchProfileData();
+                }
+            } catch (error) {
+                fetchProfileData();
+            }
+        }
+    });
+
+    // Listen for custom events from profile page (same tab)
+    document.addEventListener('profileUpdated', function(e) {
+        console.log('Profile updated, refreshing data...');
+        if (e.detail && e.detail.profile) {
+            updateProfileDisplay(e.detail.profile);
+        } else {
+            fetchProfileData();
+        }
+    });
+
+    document.addEventListener('profileImageUpdated', function(e) {
+        console.log('Profile image updated, refreshing avatar...');
+        if (e.detail && e.detail.imageUrl) {
+            const avatarImg = document.getElementById('profileAvatar');
+            if (avatarImg) {
+                avatarImg.src = e.detail.imageUrl + '?t=' + Date.now();
+            }
+        } else {
+            fetchProfileData();
+        }
+    });
+
+    // Function to manually refresh profile data
+    window.refreshProfileData = function() {
+        showToast('Refreshing profile data...', 'info');
+        fetchProfileData().then(profile => {
+            if (profile) {
+                showToast('Profile data refreshed', 'success');
+            } else {
+                showToast('Failed to refresh profile data', 'error');
+            }
+        });
+    };
+
+    // Add refresh button to header
+    function addRefreshButton() {
+        const headerRight = document.querySelector('.header-right');
+        if (headerRight && !document.getElementById('refreshProfileBtn')) {
+            const refreshBtn = document.createElement('button');
+            refreshBtn.id = 'refreshProfileBtn';
+            refreshBtn.className = 'btn-icon';
+            refreshBtn.innerHTML = '<i class="bx bx-refresh"></i>';
+            refreshBtn.title = 'Refresh profile data';
+            refreshBtn.style.cssText = `
+                background: transparent;
+                border: none;
+                font-size: 20px;
+                color: #64748b;
+                cursor: pointer;
+                padding: 8px;
+                border-radius: 8px;
+                transition: all 0.2s ease;
+                margin-left: 10px;
+            `;
+            refreshBtn.onmouseover = () => {
+                refreshBtn.style.background = '#f1f5f9';
+                refreshBtn.style.color = '#1a237e';
+            };
+            refreshBtn.onmouseout = () => {
+                refreshBtn.style.background = 'transparent';
+                refreshBtn.style.color = '#64748b';
+            };
+            refreshBtn.onclick = refreshProfileData;
+            headerRight.appendChild(refreshBtn);
+        }
+    }
+
     // ================ LOAD USER DATA ================
     async function loadUserData() {
         try {
+            // First try to fetch profile data
+            await fetchProfileData();
+            
             // Load preferences from database
             const savedPreferences = await loadPreferencesFromStorage();
             
-            // In a real application, this would fetch data from an API
             // For demo purposes, we'll use mock data (excluding profile data)
             const userData = {
-                fullName: "John Doe",
+                fullName: document.getElementById('currentUserName')?.textContent || "Admin User",
                 email: "admin@meditripcare.com",
-                role: "Super Admin",
-                lastLogin: "Today, 10:30 AM",
+                role: document.getElementById('currentUserRole')?.textContent || "Super Admin",
+                lastLogin: document.getElementById('lastLoginTime')?.textContent || "Today, 10:30 AM",
                 lastPasswordChange: "Jan 20, 2024",
                 securityScore: 85,
                 is2FAEnabled: savedPreferences.twoFactorEnabled || true,
@@ -65,26 +276,42 @@ document.addEventListener('DOMContentLoaded', function() {
                 defaultFilters: savedPreferences.defaultFilters || ""
             };
             
-            // Populate user info in header only
-            document.getElementById('currentUserName').textContent = userData.fullName;
+            // Populate user info in header only (profile already updated)
             document.getElementById('currentUserRole').textContent = userData.role;
-            document.getElementById('lastLoginTime').textContent = userData.lastLogin;
             document.getElementById('currentRole').textContent = userData.role;
             document.getElementById('lastPasswordChange').textContent = userData.lastPasswordChange;
             
             // Set security score
             const scoreCircle = document.querySelector('.score-circle');
-            scoreCircle.style.background = `conic-gradient(#10b981 ${userData.securityScore}%, #e2e8f0 0)`;
-            scoreCircle.querySelector('span').textContent = `${userData.securityScore}%`;
+            if (scoreCircle) {
+                scoreCircle.style.background = `conic-gradient(#10b981 ${userData.securityScore}%, #e2e8f0 0)`;
+                const scoreSpan = scoreCircle.querySelector('span');
+                if (scoreSpan) {
+                    scoreSpan.textContent = `${userData.securityScore}%`;
+                }
+            }
             
             // Set toggle states
-            document.getElementById('twoFactorToggle').checked = userData.is2FAEnabled;
-            document.getElementById('loginNotifications').checked = userData.isLoginNotifications;
-            document.getElementById('failedLoginProtection').checked = userData.isFailedLoginProtection;
-            document.getElementById('sessionTimeout').value = userData.sessionTimeout;
-            document.getElementById('emailNotificationsToggle').checked = userData.emailNotifications;
-            document.getElementById('pushNotificationsToggle').checked = userData.pushNotifications;
-            document.getElementById('smsNotificationsToggle').checked = userData.smsNotifications;
+            const twoFactorToggle = document.getElementById('twoFactorToggle');
+            if (twoFactorToggle) twoFactorToggle.checked = userData.is2FAEnabled;
+            
+            const loginNotifications = document.getElementById('loginNotifications');
+            if (loginNotifications) loginNotifications.checked = userData.isLoginNotifications;
+            
+            const failedLoginProtection = document.getElementById('failedLoginProtection');
+            if (failedLoginProtection) failedLoginProtection.checked = userData.isFailedLoginProtection;
+            
+            const sessionTimeout = document.getElementById('sessionTimeout');
+            if (sessionTimeout) sessionTimeout.value = userData.sessionTimeout;
+            
+            const emailNotificationsToggle = document.getElementById('emailNotificationsToggle');
+            if (emailNotificationsToggle) emailNotificationsToggle.checked = userData.emailNotifications;
+            
+            const pushNotificationsToggle = document.getElementById('pushNotificationsToggle');
+            if (pushNotificationsToggle) pushNotificationsToggle.checked = userData.pushNotifications;
+            
+            const smsNotificationsToggle = document.getElementById('smsNotificationsToggle');
+            if (smsNotificationsToggle) smsNotificationsToggle.checked = userData.smsNotifications;
             
             // Initialize password strength
             updatePasswordStrength();
@@ -105,19 +332,44 @@ document.addEventListener('DOMContentLoaded', function() {
             setTheme(preferences.theme || 'light', false);
             
             // Set other preferences
-            document.getElementById('defaultView').value = preferences.defaultView || 'detailed';
-            document.getElementById('refreshInterval').value = preferences.refreshInterval || '30';
-            document.getElementById('defaultFilters').value = preferences.defaultFilters || '';
-            document.getElementById('chartTheme').value = preferences.chartTheme || 'default';
-            document.getElementById('dateFormat').value = preferences.dateFormat || 'dd/mm/yyyy';
-            document.getElementById('timeFormat').value = preferences.timeFormat || '12h';
-            document.getElementById('numberFormat').value = preferences.numberFormat || 'comma';
-            document.getElementById('language').value = preferences.language || 'en';
-            document.getElementById('timezone').value = preferences.timezone || 'UTC-5';
-            document.getElementById('dataSharing').checked = preferences.dataSharing !== undefined ? preferences.dataSharing : true;
-            document.getElementById('analyticsTracking').checked = preferences.analyticsTracking !== undefined ? preferences.analyticsTracking : true;
-            document.getElementById('activityLogging').checked = preferences.activityLogging !== undefined ? preferences.activityLogging : true;
-            document.getElementById('dataRetention').value = preferences.dataRetention || '90';
+            const defaultView = document.getElementById('defaultView');
+            if (defaultView) defaultView.value = preferences.defaultView || 'detailed';
+            
+            const refreshInterval = document.getElementById('refreshInterval');
+            if (refreshInterval) refreshInterval.value = preferences.refreshInterval || '30';
+            
+            const defaultFilters = document.getElementById('defaultFilters');
+            if (defaultFilters) defaultFilters.value = preferences.defaultFilters || '';
+            
+            const chartTheme = document.getElementById('chartTheme');
+            if (chartTheme) chartTheme.value = preferences.chartTheme || 'default';
+            
+            const dateFormat = document.getElementById('dateFormat');
+            if (dateFormat) dateFormat.value = preferences.dateFormat || 'dd/mm/yyyy';
+            
+            const timeFormat = document.getElementById('timeFormat');
+            if (timeFormat) timeFormat.value = preferences.timeFormat || '12h';
+            
+            const numberFormat = document.getElementById('numberFormat');
+            if (numberFormat) numberFormat.value = preferences.numberFormat || 'comma';
+            
+            const language = document.getElementById('language');
+            if (language) language.value = preferences.language || 'en';
+            
+            const timezone = document.getElementById('timezone');
+            if (timezone) timezone.value = preferences.timezone || 'UTC-5';
+            
+            const dataSharing = document.getElementById('dataSharing');
+            if (dataSharing) dataSharing.checked = preferences.dataSharing !== undefined ? preferences.dataSharing : true;
+            
+            const analyticsTracking = document.getElementById('analyticsTracking');
+            if (analyticsTracking) analyticsTracking.checked = preferences.analyticsTracking !== undefined ? preferences.analyticsTracking : true;
+            
+            const activityLogging = document.getElementById('activityLogging');
+            if (activityLogging) activityLogging.checked = preferences.activityLogging !== undefined ? preferences.activityLogging : true;
+            
+            const dataRetention = document.getElementById('dataRetention');
+            if (dataRetention) dataRetention.value = preferences.dataRetention || '90';
             
             // Update live preview
             updateLivePreview();
@@ -133,29 +385,59 @@ document.addEventListener('DOMContentLoaded', function() {
         settingsNav.addEventListener('click', handleNavClick);
         
         // Security Section
-        document.getElementById('passwordForm').addEventListener('submit', handlePasswordChange);
-        document.getElementById('twoFactorToggle').addEventListener('change', handle2FAToggle);
+        const passwordForm = document.getElementById('passwordForm');
+        if (passwordForm) passwordForm.addEventListener('submit', handlePasswordChange);
+        
+        const twoFactorToggle = document.getElementById('twoFactorToggle');
+        if (twoFactorToggle) twoFactorToggle.addEventListener('change', handle2FAToggle);
+        
         document.querySelectorAll('.toggle-password').forEach(btn => {
             btn.addEventListener('click', togglePasswordVisibility);
         });
-        document.getElementById('newPassword').addEventListener('input', updatePasswordStrength);
-        document.getElementById('confirmPassword').addEventListener('input', checkPasswordMatch);
-        document.getElementById('generateBackupCodes').addEventListener('click', generateBackupCodes);
-        document.getElementById('logoutAllSessions').addEventListener('click', logoutAllSessions);
+        
+        const newPassword = document.getElementById('newPassword');
+        if (newPassword) newPassword.addEventListener('input', updatePasswordStrength);
+        
+        const confirmPassword = document.getElementById('confirmPassword');
+        if (confirmPassword) confirmPassword.addEventListener('input', checkPasswordMatch);
+        
+        const generateBackupCodes = document.getElementById('generateBackupCodes');
+        if (generateBackupCodes) generateBackupCodes.addEventListener('click', generateBackupCodes);
+        
+        const logoutAllSessions = document.getElementById('logoutAllSessions');
+        if (logoutAllSessions) logoutAllSessions.addEventListener('click', logoutAllSessions);
+        
         document.querySelectorAll('.session-logout').forEach(btn => {
             btn.addEventListener('click', handleSessionLogout);
         });
-        document.getElementById('sessionTimeout').addEventListener('change', updateSessionTimeout);
-        document.getElementById('loginNotifications').addEventListener('change', updateLoginNotifications);
-        document.getElementById('failedLoginProtection').addEventListener('change', updateFailedLoginProtection);
+        
+        const sessionTimeout = document.getElementById('sessionTimeout');
+        if (sessionTimeout) sessionTimeout.addEventListener('change', updateSessionTimeout);
+        
+        const loginNotifications = document.getElementById('loginNotifications');
+        if (loginNotifications) loginNotifications.addEventListener('change', updateLoginNotifications);
+        
+        const failedLoginProtection = document.getElementById('failedLoginProtection');
+        if (failedLoginProtection) failedLoginProtection.addEventListener('change', updateFailedLoginProtection);
         
         // Notifications Section
-        document.getElementById('emailNotificationsToggle').addEventListener('change', toggleEmailNotifications);
-        document.getElementById('pushNotificationsToggle').addEventListener('change', togglePushNotifications);
-        document.getElementById('smsNotificationsToggle').addEventListener('change', toggleSMSNotifications);
-        document.getElementById('testEmailBtn').addEventListener('click', testEmailNotification);
-        document.getElementById('testPushBtn').addEventListener('click', testPushNotification);
-        document.getElementById('testSMSBtn').addEventListener('click', testSMSNotification);
+        const emailNotificationsToggle = document.getElementById('emailNotificationsToggle');
+        if (emailNotificationsToggle) emailNotificationsToggle.addEventListener('change', toggleEmailNotifications);
+        
+        const pushNotificationsToggle = document.getElementById('pushNotificationsToggle');
+        if (pushNotificationsToggle) pushNotificationsToggle.addEventListener('change', togglePushNotifications);
+        
+        const smsNotificationsToggle = document.getElementById('smsNotificationsToggle');
+        if (smsNotificationsToggle) smsNotificationsToggle.addEventListener('change', toggleSMSNotifications);
+        
+        const testEmailBtn = document.getElementById('testEmailBtn');
+        if (testEmailBtn) testEmailBtn.addEventListener('click', testEmailNotification);
+        
+        const testPushBtn = document.getElementById('testPushBtn');
+        if (testPushBtn) testPushBtn.addEventListener('click', testPushNotification);
+        
+        const testSMSBtn = document.getElementById('testSMSBtn');
+        if (testSMSBtn) testSMSBtn.addEventListener('click', testSMSNotification);
         
         // Preferences Section - DYNAMIC UPDATES
         document.querySelectorAll('.theme-option').forEach(option => {
@@ -163,87 +445,165 @@ document.addEventListener('DOMContentLoaded', function() {
         });
         
         // Real-time preference updates
-        document.getElementById('defaultView').addEventListener('change', updateDefaultView);
-        document.getElementById('refreshInterval').addEventListener('change', updateRefreshInterval);
-        document.getElementById('defaultFilters').addEventListener('input', updateDefaultFilters);
-        document.getElementById('chartTheme').addEventListener('change', updateChartTheme);
-        document.getElementById('dateFormat').addEventListener('change', updateDateFormat);
-        document.getElementById('timeFormat').addEventListener('change', updateTimeFormat);
-        document.getElementById('numberFormat').addEventListener('change', updateNumberFormat);
-        document.getElementById('language').addEventListener('change', updateLanguage);
-        document.getElementById('timezone').addEventListener('change', updateTimezone);
-        document.getElementById('dataSharing').addEventListener('change', updateDataSharing);
-        document.getElementById('analyticsTracking').addEventListener('change', updateAnalyticsTracking);
-        document.getElementById('activityLogging').addEventListener('change', updateActivityLogging);
-        document.getElementById('dataRetention').addEventListener('change', updateDataRetention);
+        const defaultView = document.getElementById('defaultView');
+        if (defaultView) defaultView.addEventListener('change', updateDefaultView);
+        
+        const refreshInterval = document.getElementById('refreshInterval');
+        if (refreshInterval) refreshInterval.addEventListener('change', updateRefreshInterval);
+        
+        const defaultFilters = document.getElementById('defaultFilters');
+        if (defaultFilters) {
+            defaultFilters.addEventListener('input', updateDefaultFilters);
+            defaultFilters.addEventListener('blur', () => updateDefaultFilters({ type: 'change' }));
+        }
+        
+        const chartTheme = document.getElementById('chartTheme');
+        if (chartTheme) chartTheme.addEventListener('change', updateChartTheme);
+        
+        const dateFormat = document.getElementById('dateFormat');
+        if (dateFormat) dateFormat.addEventListener('change', updateDateFormat);
+        
+        const timeFormat = document.getElementById('timeFormat');
+        if (timeFormat) timeFormat.addEventListener('change', updateTimeFormat);
+        
+        const numberFormat = document.getElementById('numberFormat');
+        if (numberFormat) numberFormat.addEventListener('change', updateNumberFormat);
+        
+        const language = document.getElementById('language');
+        if (language) language.addEventListener('change', updateLanguage);
+        
+        const timezone = document.getElementById('timezone');
+        if (timezone) timezone.addEventListener('change', updateTimezone);
+        
+        const dataSharing = document.getElementById('dataSharing');
+        if (dataSharing) dataSharing.addEventListener('change', updateDataSharing);
+        
+        const analyticsTracking = document.getElementById('analyticsTracking');
+        if (analyticsTracking) analyticsTracking.addEventListener('change', updateAnalyticsTracking);
+        
+        const activityLogging = document.getElementById('activityLogging');
+        if (activityLogging) activityLogging.addEventListener('change', updateActivityLogging);
+        
+        const dataRetention = document.getElementById('dataRetention');
+        if (dataRetention) dataRetention.addEventListener('change', updateDataRetention);
         
         // Add save preferences button
         const savePreferencesBtn = document.createElement('button');
         savePreferencesBtn.className = 'btn-primary';
         savePreferencesBtn.innerHTML = '<i class="bx bxs-save"></i> Save All Preferences';
         savePreferencesBtn.addEventListener('click', saveAllPreferences);
+        savePreferencesBtn.style.cssText = `
+            margin: 20px 0;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        `;
         
         const preferencesHeader = document.querySelector('#preferencesSection .section-header');
-        preferencesHeader.insertAdjacentElement('afterend', savePreferencesBtn);
+        if (preferencesHeader) {
+            preferencesHeader.insertAdjacentElement('afterend', savePreferencesBtn);
+        }
         
         // Permissions Section
-        document.getElementById('requestRoleChange').addEventListener('click', requestRoleChange);
+        const requestRoleChange = document.getElementById('requestRoleChange');
+        if (requestRoleChange) requestRoleChange.addEventListener('click', requestRoleChange);
+        
         document.querySelectorAll('.perm-checkbox input[type="checkbox"]:not(:disabled)').forEach(checkbox => {
             checkbox.addEventListener('change', updateModulePermission);
         });
+        
         document.querySelectorAll('.copy-token').forEach(btn => {
             btn.addEventListener('click', copyAPIToken);
         });
+        
         document.querySelectorAll('.revoke-token').forEach(btn => {
             btn.addEventListener('click', revokeAPIToken);
         });
-        document.getElementById('generateTokenBtn').addEventListener('click', generateAPIToken);
+        
+        const generateTokenBtn = document.getElementById('generateTokenBtn');
+        if (generateTokenBtn) generateTokenBtn.addEventListener('click', generateAPIToken);
         
         // Integrations Section
         document.querySelectorAll('.test-api-btn').forEach(btn => {
             btn.addEventListener('click', testAPIConnection);
         });
+        
         document.querySelectorAll('.test-email-btn').forEach(btn => {
             btn.addEventListener('click', testEmailIntegration);
         });
+        
         document.querySelectorAll('.test-sms-btn').forEach(btn => {
             btn.addEventListener('click', testSMSIntegration);
         });
+        
         document.querySelectorAll('.backup-btn').forEach(btn => {
             btn.addEventListener('click', backupNow);
         });
+        
         document.querySelectorAll('.test-webhook').forEach(btn => {
             btn.addEventListener('click', testWebhook);
         });
-        document.getElementById('addWebhookBtn').addEventListener('click', addWebhook);
+        
+        const addWebhookBtn = document.getElementById('addWebhookBtn');
+        if (addWebhookBtn) addWebhookBtn.addEventListener('click', addWebhook);
         
         // Activity Section
-        document.getElementById('activityType').addEventListener('change', filterActivities);
-        document.getElementById('timeRange').addEventListener('change', filterActivities);
-        document.getElementById('activityStatus').addEventListener('change', filterActivities);
-        document.getElementById('exportActivityBtn').addEventListener('click', exportActivities);
-        document.getElementById('refreshActivities').addEventListener('click', refreshActivities);
-        document.getElementById('clearActivities').addEventListener('click', clearActivityFilters);
-        document.getElementById('prevPageBtn').addEventListener('click', prevActivityPage);
-        document.getElementById('nextPageBtn').addEventListener('click', nextActivityPage);
-        document.querySelectorAll('.export-btn').forEach(btn => {
+        const activityType = document.getElementById('activityType');
+        if (activityType) activityType.addEventListener('change', filterActivities);
+        
+        const timeRange = document.getElementById('timeRange');
+        if (timeRange) timeRange.addEventListener('change', filterActivities);
+        
+        const activityStatus = document.getElementById('activityStatus');
+        if (activityStatus) activityStatus.addEventListener('change', filterActivities);
+        
+        const exportActivityBtn = document.getElementById('exportActivityBtn');
+        if (exportActivityBtn) exportActivityBtn.addEventListener('click', exportActivities);
+        
+        const refreshActivities = document.getElementById('refreshActivities');
+        if (refreshActivities) refreshActivities.addEventListener('click', refreshActivities);
+        
+        const clearActivities = document.getElementById('clearActivities');
+        if (clearActivities) clearActivities.addEventListener('click', clearActivityFilters);
+        
+        const prevPageBtn = document.getElementById('prevPageBtn');
+        if (prevPageBtn) prevPageBtn.addEventListener('click', prevActivityPage);
+        
+        const nextPageBtn = document.getElementById('nextPageBtn');
+        if (nextPageBtn) nextPageBtn.addEventListener('click', nextActivityPage);
+        
+        document.querySelectorAll('.export-btn[data-format]').forEach(btn => {
             btn.addEventListener('click', exportActivityFormat);
         });
         
         // Modal
-        modalCancelBtn.addEventListener('click', closeModal);
-        modalConfirmBtn.addEventListener('click', confirmModalAction);
-        closeModalBtn.addEventListener('click', closeModal);
+        if (modalCancelBtn) modalCancelBtn.addEventListener('click', closeModal);
+        if (modalConfirmBtn) modalConfirmBtn.addEventListener('click', confirmModalAction);
+        if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
         
         // Close modal when clicking outside
-        confirmationModal.addEventListener('click', (e) => {
-            if (e.target === confirmationModal) {
-                closeModal();
-            }
-        });
+        if (confirmationModal) {
+            confirmationModal.addEventListener('click', (e) => {
+                if (e.target === confirmationModal) {
+                    closeModal();
+                }
+            });
+        }
         
         // Keyboard shortcuts
         document.addEventListener('keydown', handleKeyboardShortcuts);
+
+        // Add refresh button after header is loaded
+        setTimeout(addRefreshButton, 1500);
     }
     
     // ================ NAVIGATION ================
@@ -253,7 +613,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // If clicking on profile, redirect to Django profile page
         if (li.dataset.section === 'profile') {
-            window.location.href = "{% url 'my-profile' %}";
+            window.location.href = "/my-profile/";
             return;
         }
         
@@ -283,7 +643,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Don't handle profile hash - redirect to profile page
         if (hash === 'profile') {
-            window.location.href = "{% url 'my-profile' %}";
+            window.location.href = "/my-profile/";
         } else {
             const sectionId = hash + 'Section';
             const navItem = document.querySelector(`[data-section="${hash}"]`);
@@ -342,7 +702,10 @@ document.addEventListener('DOMContentLoaded', function() {
             // Update last password change
             const now = new Date();
             const formattedDate = formatDate(now, 'mmm dd, yyyy');
-            document.getElementById('lastPasswordChange').textContent = formattedDate;
+            const lastPasswordChange = document.getElementById('lastPasswordChange');
+            if (lastPasswordChange) {
+                lastPasswordChange.textContent = formattedDate;
+            }
             
             // Clear password fields
             document.getElementById('passwordForm').reset();
@@ -378,6 +741,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const password = document.getElementById('newPassword').value;
         const strengthBar = document.getElementById('passwordStrengthBar');
         const strengthText = document.getElementById('passwordStrengthText');
+        
+        if (!strengthBar || !strengthText) return;
         
         if (!password) {
             strengthBar.style.width = '0%';
@@ -428,6 +793,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const newPassword = document.getElementById('newPassword').value;
         const confirmPassword = document.getElementById('confirmPassword').value;
         const matchIndicator = document.getElementById('passwordMatchIndicator');
+        
+        if (!matchIndicator) return;
         
         if (!newPassword || !confirmPassword) {
             matchIndicator.classList.remove('show');
@@ -485,6 +852,8 @@ document.addEventListener('DOMContentLoaded', function() {
             'Generating new backup codes will invalidate all your existing codes. Are you sure?',
             () => {
                 const codesGrid = document.getElementById('backupCodes');
+                if (!codesGrid) return;
+                
                 codesGrid.innerHTML = '';
                 
                 // Generate 6 new codes
@@ -517,6 +886,8 @@ document.addEventListener('DOMContentLoaded', function() {
             () => {
                 // Remove all sessions except current
                 const sessionsList = document.getElementById('sessionsList');
+                if (!sessionsList) return;
+                
                 const sessions = sessionsList.querySelectorAll('.session-item:not(.current)');
                 
                 sessions.forEach(session => {
@@ -543,7 +914,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     // In real app, this would redirect to logout
                     showToast('Logging out...', 'info');
                     setTimeout(() => {
-                        window.location.href = '/logout';
+                        window.location.href = '/logout/';
                     }, 1500);
                 }
             );
@@ -565,8 +936,13 @@ document.addEventListener('DOMContentLoaded', function() {
     
     function updateSecurityScore(newScore) {
         const scoreCircle = document.querySelector('.score-circle');
+        if (!scoreCircle) return;
+        
         scoreCircle.style.background = `conic-gradient(#10b981 ${newScore}%, #e2e8f0 0)`;
-        scoreCircle.querySelector('span').textContent = `${newScore}%`;
+        const scoreSpan = scoreCircle.querySelector('span');
+        if (scoreSpan) {
+            scoreSpan.textContent = `${newScore}%`;
+        }
     }
     
     function updateSessionTimeout(e) {
@@ -592,12 +968,14 @@ document.addEventListener('DOMContentLoaded', function() {
         const isEnabled = e.target.checked;
         const settingsDiv = document.getElementById('emailSettings');
         
-        if (isEnabled) {
-            settingsDiv.style.display = 'block';
-            showToast('Email notifications enabled', 'success');
-        } else {
-            settingsDiv.style.display = 'none';
-            showToast('Email notifications disabled', 'info');
+        if (settingsDiv) {
+            if (isEnabled) {
+                settingsDiv.style.display = 'block';
+                showToast('Email notifications enabled', 'success');
+            } else {
+                settingsDiv.style.display = 'none';
+                showToast('Email notifications disabled', 'info');
+            }
         }
         
         savePreference('emailNotifications', isEnabled);
@@ -607,12 +985,14 @@ document.addEventListener('DOMContentLoaded', function() {
         const isEnabled = e.target.checked;
         const settingsDiv = document.getElementById('pushSettings');
         
-        if (isEnabled) {
-            settingsDiv.style.display = 'block';
-            showToast('Push notifications enabled', 'success');
-        } else {
-            settingsDiv.style.display = 'none';
-            showToast('Push notifications disabled', 'info');
+        if (settingsDiv) {
+            if (isEnabled) {
+                settingsDiv.style.display = 'block';
+                showToast('Push notifications enabled', 'success');
+            } else {
+                settingsDiv.style.display = 'none';
+                showToast('Push notifications disabled', 'info');
+            }
         }
         
         savePreference('pushNotifications', isEnabled);
@@ -622,12 +1002,14 @@ document.addEventListener('DOMContentLoaded', function() {
         const isEnabled = e.target.checked;
         const settingsDiv = document.getElementById('smsSettings');
         
-        if (isEnabled) {
-            settingsDiv.style.display = 'block';
-            showToast('SMS notifications enabled', 'success');
-        } else {
-            settingsDiv.style.display = 'none';
-            showToast('SMS notifications disabled', 'info');
+        if (settingsDiv) {
+            if (isEnabled) {
+                settingsDiv.style.display = 'block';
+                showToast('SMS notifications enabled', 'success');
+            } else {
+                settingsDiv.style.display = 'none';
+                showToast('SMS notifications disabled', 'info');
+            }
         }
         
         savePreference('smsNotifications', isEnabled);
@@ -660,7 +1042,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function showTestNotification() {
         new Notification("Meditrip Care Test", {
             body: "This is a test push notification from your account settings.",
-            icon: "{% static 'images/logo.png' %}"
+            icon: "/static/images/logo.png"
         });
         showToast('Test push notification sent', 'success');
     }
@@ -859,8 +1241,8 @@ document.addEventListener('DOMContentLoaded', function() {
         // Get current preferences from form
         const preferences = {
             theme: document.querySelector('.theme-option.active')?.dataset.theme || 'light',
-            defaultView: document.getElementById('defaultView').value,
-            chartTheme: document.getElementById('chartTheme').value
+            defaultView: document.getElementById('defaultView')?.value || 'detailed',
+            chartTheme: document.getElementById('chartTheme')?.value || 'default'
         };
         
         // Update preview cards based on default view
@@ -903,19 +1285,19 @@ document.addEventListener('DOMContentLoaded', function() {
     async function saveAllPreferences() {
         const preferences = {
             theme: document.querySelector('.theme-option.active')?.dataset.theme || 'light',
-            defaultView: document.getElementById('defaultView').value,
-            refreshInterval: document.getElementById('refreshInterval').value,
-            defaultFilters: document.getElementById('defaultFilters').value,
-            chartTheme: document.getElementById('chartTheme').value,
-            dateFormat: document.getElementById('dateFormat').value,
-            timeFormat: document.getElementById('timeFormat').value,
-            numberFormat: document.getElementById('numberFormat').value,
-            language: document.getElementById('language').value,
-            timezone: document.getElementById('timezone').value,
-            dataSharing: document.getElementById('dataSharing').checked,
-            analyticsTracking: document.getElementById('analyticsTracking').checked,
-            activityLogging: document.getElementById('activityLogging').checked,
-            dataRetention: document.getElementById('dataRetention').value
+            defaultView: document.getElementById('defaultView')?.value || 'detailed',
+            refreshInterval: document.getElementById('refreshInterval')?.value || '30',
+            defaultFilters: document.getElementById('defaultFilters')?.value || '',
+            chartTheme: document.getElementById('chartTheme')?.value || 'default',
+            dateFormat: document.getElementById('dateFormat')?.value || 'dd/mm/yyyy',
+            timeFormat: document.getElementById('timeFormat')?.value || '12h',
+            numberFormat: document.getElementById('numberFormat')?.value || 'comma',
+            language: document.getElementById('language')?.value || 'en',
+            timezone: document.getElementById('timezone')?.value || 'UTC-5',
+            dataSharing: document.getElementById('dataSharing')?.checked || false,
+            analyticsTracking: document.getElementById('analyticsTracking')?.checked || false,
+            activityLogging: document.getElementById('activityLogging')?.checked || false,
+            dataRetention: document.getElementById('dataRetention')?.value || '90'
         };
         
         // Save all preferences to database
@@ -1104,7 +1486,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 tokenItem.style.pointerEvents = 'none';
                 
                 const actionsDiv = tokenItem.querySelector('.token-actions');
-                actionsDiv.innerHTML = '<span style="color: #ef4444; font-size: 12px;">Revoked</span>';
+                if (actionsDiv) {
+                    actionsDiv.innerHTML = '<span style="color: #ef4444; font-size: 12px;">Revoked</span>';
+                }
                 
                 showToast('API token revoked successfully', 'success');
             }
@@ -1117,6 +1501,7 @@ document.addEventListener('DOMContentLoaded', function() {
             'Generating a new token will give it full access based on your current permissions. Are you sure?',
             () => {
                 const tokensList = document.getElementById('tokensList');
+                if (!tokensList) return;
                 
                 // Generate random token
                 const token = 'sk_live_' + generateRandomString(24);
@@ -1168,7 +1553,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function testEmailIntegration() {
-        const smtpUser = document.getElementById('smtpUser').value;
+        const smtpUser = document.getElementById('smtpUser')?.value;
         if (!smtpUser) {
             showToast('Please enter SMTP username first', 'error');
             return;
@@ -1180,7 +1565,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function testSMSIntegration() {
-        const apiKey = document.getElementById('smsApiKey').value;
+        const apiKey = document.getElementById('smsApiKey')?.value;
         if (!apiKey) {
             showToast('Please enter API key first', 'error');
             return;
@@ -1219,9 +1604,9 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // ================ ACTIVITY SECTION ================
     function filterActivities() {
-        const type = document.getElementById('activityType').value;
-        const timeRange = document.getElementById('timeRange').value;
-        const status = document.getElementById('activityStatus').value;
+        const type = document.getElementById('activityType')?.value;
+        const timeRange = document.getElementById('timeRange')?.value;
+        const status = document.getElementById('activityStatus')?.value;
         
         // In real app, this would fetch filtered data from API
         // For demo, we'll just show a toast
@@ -1241,25 +1626,32 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function clearActivityFilters() {
-        document.getElementById('activityType').value = 'all';
-        document.getElementById('timeRange').value = 'week';
-        document.getElementById('activityStatus').value = 'all';
+        const activityType = document.getElementById('activityType');
+        if (activityType) activityType.value = 'all';
+        
+        const timeRange = document.getElementById('timeRange');
+        if (timeRange) timeRange.value = 'week';
+        
+        const activityStatus = document.getElementById('activityStatus');
+        if (activityStatus) activityStatus.value = 'all';
         
         showToast('Filters cleared', 'info');
     }
     
     function prevActivityPage() {
-        const currentPage = document.querySelector('.page-number.active').textContent;
-        if (parseInt(currentPage) > 1) {
+        const currentPage = document.querySelector('.page-number.active')?.textContent;
+        if (currentPage && parseInt(currentPage) > 1) {
             // In real app, this would fetch previous page
             showToast(`Loading page ${parseInt(currentPage) - 1}`, 'info');
         }
     }
     
     function nextActivityPage() {
-        const currentPage = document.querySelector('.page-number.active').textContent;
-        // In real app, this would fetch next page
-        showToast(`Loading page ${parseInt(currentPage) + 1}`, 'info');
+        const currentPage = document.querySelector('.page-number.active')?.textContent;
+        if (currentPage) {
+            // In real app, this would fetch next page
+            showToast(`Loading page ${parseInt(currentPage) + 1}`, 'info');
+        }
     }
     
     function exportActivityFormat(e) {
@@ -1272,6 +1664,8 @@ document.addEventListener('DOMContentLoaded', function() {
     
     function addActivityLog(title, description, type) {
         const activityList = document.getElementById('activityList');
+        if (!activityList) return;
+        
         const now = new Date();
         
         const activityItem = document.createElement('div');
@@ -1320,14 +1714,21 @@ document.addEventListener('DOMContentLoaded', function() {
         // In real app, this would update from API data
         // For demo, we'll just increment the counts
         const totalElement = document.getElementById('totalActivities');
-        const total = parseInt(totalElement.textContent.replace(',', '')) + 1;
-        totalElement.textContent = total.toLocaleString();
+        if (totalElement) {
+            const total = parseInt(totalElement.textContent.replace(',', '')) + 1;
+            totalElement.textContent = total.toLocaleString();
+        }
         
         const successElement = document.getElementById('successActivities');
-        const success = parseInt(successElement.textContent.replace(',', '')) + 1;
-        successElement.textContent = success.toLocaleString();
+        if (successElement) {
+            const success = parseInt(successElement.textContent.replace(',', '')) + 1;
+            successElement.textContent = success.toLocaleString();
+        }
         
-        document.getElementById('lastActivity').textContent = 'Just now';
+        const lastActivity = document.getElementById('lastActivity');
+        if (lastActivity) {
+            lastActivity.textContent = 'Just now';
+        }
     }
     
     function formatTimeAgo(date) {
@@ -1348,12 +1749,21 @@ document.addEventListener('DOMContentLoaded', function() {
     function showConfirmationModal(title, message, confirmCallback, confirmText = 'Confirm', cancelText = 'Cancel') {
         currentModalAction = confirmCallback;
         
-        document.getElementById('modalTitle').textContent = title;
-        document.getElementById('modalMessage').textContent = message;
-        document.getElementById('modalConfirmBtn').textContent = confirmText;
-        document.getElementById('modalCancelBtn').textContent = cancelText;
+        const modalTitle = document.getElementById('modalTitle');
+        if (modalTitle) modalTitle.textContent = title;
         
-        confirmationModal.style.display = 'flex';
+        const modalMessage = document.getElementById('modalMessage');
+        if (modalMessage) modalMessage.textContent = message;
+        
+        const modalConfirmBtn = document.getElementById('modalConfirmBtn');
+        if (modalConfirmBtn) modalConfirmBtn.textContent = confirmText;
+        
+        const modalCancelBtn = document.getElementById('modalCancelBtn');
+        if (modalCancelBtn) modalCancelBtn.textContent = cancelText;
+        
+        if (confirmationModal) {
+            confirmationModal.style.display = 'flex';
+        }
     }
     
     function confirmModalAction() {
@@ -1364,13 +1774,17 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function closeModal() {
-        confirmationModal.style.display = 'none';
+        if (confirmationModal) {
+            confirmationModal.style.display = 'none';
+        }
         currentModalAction = null;
         currentModalData = null;
     }
     
     // ================ TOAST SYSTEM ================
     function showToast(message, type = 'info', duration = 5000) {
+        if (!toastContainer) return;
+        
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
         
@@ -1403,6 +1817,22 @@ document.addEventListener('DOMContentLoaded', function() {
             <button class="toast-close">
                 <i class='bx bx-x'></i>
             </button>
+        `;
+        
+        toast.style.cssText = `
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: white;
+            border-radius: 8px;
+            padding: 12px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            margin-bottom: 10px;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            border-left: 4px solid ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
         `;
         
         toastContainer.appendChild(toast);
@@ -1439,11 +1869,15 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // ================ UTILITY FUNCTIONS ================
     function simulateLoading(callback, delay = 1000) {
-        loadingOverlay.classList.remove('hidden');
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('hidden');
+        }
         
         setTimeout(() => {
             callback();
-            loadingOverlay.classList.add('hidden');
+            if (loadingOverlay) {
+                loadingOverlay.classList.add('hidden');
+            }
         }, delay);
     }
     
@@ -1467,7 +1901,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     function handleKeyboardShortcuts(e) {
         // Close modal with Escape key
-        if (e.key === 'Escape' && confirmationModal.style.display === 'flex') {
+        if (e.key === 'Escape' && confirmationModal && confirmationModal.style.display === 'flex') {
             closeModal();
         }
         
@@ -1476,9 +1910,12 @@ document.addEventListener('DOMContentLoaded', function() {
             e.preventDefault();
             const activeSection = document.querySelector('.settings-section.active');
             
-            if (activeSection.id === 'securitySection') {
-                document.getElementById('passwordForm').dispatchEvent(new Event('submit'));
-            } else if (activeSection.id === 'preferencesSection') {
+            if (activeSection && activeSection.id === 'securitySection') {
+                const passwordForm = document.getElementById('passwordForm');
+                if (passwordForm) {
+                    passwordForm.dispatchEvent(new Event('submit'));
+                }
+            } else if (activeSection && activeSection.id === 'preferencesSection') {
                 saveAllPreferences();
             }
         }
@@ -1486,13 +1923,23 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // ================ INITIAL SETUP ================
     // Set initial states for notification channels
-    document.getElementById('emailSettings').style.display = 'block';
-    document.getElementById('pushSettings').style.display = 'block';
-    document.getElementById('smsSettings').style.display = 'none';
+    const emailSettings = document.getElementById('emailSettings');
+    if (emailSettings) emailSettings.style.display = 'block';
+    
+    const pushSettings = document.getElementById('pushSettings');
+    if (pushSettings) pushSettings.style.display = 'block';
+    
+    const smsSettings = document.getElementById('smsSettings');
+    if (smsSettings) smsSettings.style.display = 'none';
     
     // Initialize password match check
     checkPasswordMatch();
     
     // Initialize live preview
     setTimeout(updateLivePreview, 100);
+
+    // Clean up polling when page is unloaded
+    window.addEventListener('beforeunload', function() {
+        stopProfilePolling();
+    });
 });

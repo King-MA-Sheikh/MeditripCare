@@ -1590,8 +1590,9 @@ body {
 
 .hospital-section {
   padding: 80px 60px;
-  background: #fff;
+  background: #ffffff3b;
   font-family: Arial, sans-serif;
+  border-top: 0.2px solid #858a8b;
 }
 
 .hospital-header {
@@ -1647,10 +1648,16 @@ body {
 
 .hospital-card {
   width: 360px;
-  border: 1px solid #eee;
+  border: 0.2rem solid #eee;
   border-radius: 10px;
   background: #fff;
   flex-shrink: 0;
+  transition: 0.5s ease-in;
+}
+
+.hospital-card:hover {
+  box-shadow: #111;
+  transform: translate(1.1);
 }
 
 .hospital-card img {

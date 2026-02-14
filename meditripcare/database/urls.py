@@ -118,6 +118,9 @@ urlpatterns = [
     path('doctor-admin/', views.doctor_admin, name='doctor-admin'),
     path('api/doctors/admin/', views.doctor_admin_api, name='doctor_admin_api'),
 
+    path('api/doctors/stats/', views.get_doctor_stats, name='get_doctor_stats'),
+    path('api/hospitals/stats/', views.get_hospital_stats, name='get_hospital_stats'),
+
     # Contact API endpoints
     path('api/contacts/create/', views.create_contact, name='create_contact'),
     path('api/contacts/', views.get_contacts, name='get_contacts'),
@@ -129,8 +132,7 @@ urlpatterns = [
     path('contact-us/', views.contact, name='contact'),
     path('blog/', views.blog, name='blog'),
 
-    # =========== Separate Header/Footer
+    # =========== Separate Header/Footer =================
     path('header/', views.header, name='header'),
     path('footer/', views.footer, name='footer'),
-
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -30,12 +30,21 @@
                 <h1><i class='bx bxs-cog'></i> Account Settings</h1>
             </div>
             <div class="header-right">
-                <div class="profile-summary">
-                    <img src="{% static 'images/logo.png' %}" alt="Profile" class="profile-avatar">
+                <div class="profile-summary" id="profileSummary">
+                    <div class="profile-avatar-container">
+                        {% if user.admin_profile.profile_image %}
+                            <img src="{{ user.admin_profile.profile_image.url }}" alt="Profile" class="profile-avatar" id="profileAvatar">
+                        {% else %}
+                            <img src="{% static 'images/default-avatar.png' %}" alt="Profile" class="profile-avatar" id="profileAvatar">
+                        {% endif %}
+                        <div class="avatar-badge" id="profileCompletionBadge" data-completion="{{ user.admin_profile.profile_completion|default:0 }}">
+                            <span>{{ user.admin_profile.profile_completion|default:0 }}%</span>
+                        </div>
+                    </div>
                     <div class="profile-info">
-                        <h3 id="currentUserName">Admin User</h3>
-                        <p id="currentUserRole">Super Admin</p>
-                        <small>Last login: <span id="lastLoginTime">Today, 10:30 AM</span></small>
+                        <h3 id="currentUserName">{{ user.admin_profile.get_full_name|default:user.get_full_name|default:user.username }}</h3>
+                        <p id="currentUserRole">{{ user.admin_profile.designation|default:'Admin' }}</p>
+                        <small>Last login: <span id="lastLoginTime">{{ user.last_login|date:'M d, Y, h:i A'|default:'Today, 10:30 AM' }}</span></small>
                     </div>
                 </div>
             </div>

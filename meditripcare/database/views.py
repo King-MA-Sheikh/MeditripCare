@@ -4642,13 +4642,15 @@ def search_page_not_found(request):
 # Update your doctor views in views.py
 from django.core.paginator import Paginator, PageNotAnInteger, EmptyPage
 
+from django.db.models import Q
+
 def doctors(request):
-    """Main doctor listing page with search functionality"""
+    """Main doctor listing page with enhanced search and filter functionality"""
     try:
         # Get active doctors from database
-        doctors_list = Doctor.objects.filter(is_active=True).order_by('name')
+        doctors_list = Doctor.objects.filter(is_active=True)
         
-        # Handle search
+        # Handle search query
         search_query = request.GET.get('search', '').strip()
         if search_query:
             doctors_list = doctors_list.filter(
@@ -4656,11 +4658,46 @@ def doctors(request):
                 Q(title__icontains=search_query) |
                 Q(description__icontains=search_query) |
                 Q(hospital__icontains=search_query) |
-                Q(specialization__icontains=search_query)
+                Q(specialization__icontains=search_query) |
+                Q(tags__icontains=search_query)
             )
         
+        # Handle specialization filter
+        specialization_filter = request.GET.get('specialization', '').strip()
+        if specialization_filter:
+            doctors_list = doctors_list.filter(specialization__icontains=specialization_filter)
+        
+        # Handle hospital filter
+        hospital_filter = request.GET.get('hospital', '').strip()
+        if hospital_filter:
+            doctors_list = doctors_list.filter(hospital__icontains=hospital_filter)
+        
+        # Handle sorting
+        sort_filter = request.GET.get('sort', 'name_asc')
+        if sort_filter == 'name_asc':
+            doctors_list = doctors_list.order_by('name')
+        elif sort_filter == 'name_desc':
+            doctors_list = doctors_list.order_by('-name')
+        elif sort_filter == 'experience_desc':
+            doctors_list = doctors_list.order_by('-experience')
+        elif sort_filter == 'experience_asc':
+            doctors_list = doctors_list.order_by('experience')
+        elif sort_filter == 'newest':
+            doctors_list = doctors_list.order_by('-created_at')
+        else:
+            doctors_list = doctors_list.order_by('name')
+        
+        # Handle per page
+        per_page = request.GET.get('per_page', '20')
+        try:
+            per_page = int(per_page)
+            if per_page not in [12, 20, 30, 50]:
+                per_page = 20
+        except ValueError:
+            per_page = 20
+        
         # Pagination
-        paginator = Paginator(doctors_list, 20)
+        paginator = Paginator(doctors_list, per_page)
         page_number = request.GET.get('page')
         
         try:
@@ -4673,6 +4710,10 @@ def doctors(request):
         context = {
             'doctors': doctors_page,
             'search_query': search_query,
+            'specialization_filter': specialization_filter,
+            'hospital_filter': hospital_filter,
+            'sort_filter': sort_filter,
+            'per_page': per_page,
         }
         
         return render(request, 'user-side/doctor/MainDoctorPages/doctor-all.html', context)
@@ -4681,7 +4722,10 @@ def doctors(request):
         print(f"Error in doctors view: {str(e)}")
         context = {
             'doctors': [],
-            'search_query': '',
+            'search_query': request.GET.get('search', ''),
+            'specialization_filter': '',
+            'hospital_filter': '',
+            'sort_filter': 'name_asc',
             'error': str(e)
         }
         return render(request, 'user-side/doctor/MainDoctorPages/doctor-all.html', context)
@@ -4717,9 +4761,18 @@ def doctor_detail_by_slug(request, doctor_slug):
 
 @cors_headers
 def doctor_search_api(request):
-    """API endpoint for searching doctors"""
+    """API endpoint for searching doctors with limit parameter"""
     try:
         search_query = request.GET.get('q', '').strip()
+        limit = request.GET.get('limit', '50')
+        
+        try:
+            limit = int(limit)
+        except ValueError:
+            limit = 50
+        
+        # Log the search query for debugging
+        print(f"Doctor search API called with query: '{search_query}', limit: {limit}")
         
         if search_query:
             doctors = Doctor.objects.filter(
@@ -4729,25 +4782,41 @@ def doctor_search_api(request):
                 Q(title__icontains=search_query) |
                 Q(description__icontains=search_query) |
                 Q(hospital__icontains=search_query) |
-                Q(specialization__icontains=search_query)
-            )[:50]  # Limit results
+                Q(specialization__icontains=search_query) |
+                Q(tags__icontains=search_query)
+            )[:limit]
         else:
-            doctors = Doctor.objects.filter(is_active=True)[:50]
+            doctors = Doctor.objects.filter(is_active=True)[:limit]
         
-        # Convert to JSON format
+        # Log how many doctors were found
+        print(f"Found {doctors.count()} doctors")
+        
+        # Convert to JSON format - with SAFE field access
         doctors_data = []
         for doctor in doctors:
-            doctors_data.append({
-                'id': doctor.id,
-                'doctor_id': doctor.doctor_id,
-                'name': doctor.name,
-                'title': doctor.title,
-                'description': doctor.description[:200] + '...' if len(doctor.description) > 200 else doctor.description,
-                'hospital': doctor.hospital,
-                'image': doctor.image if doctor.image else 'https://via.placeholder.com/140x140/4f6df5/ffffff?text=DR',
-                'slug': doctor.slug,
-                'specialization': doctor.specialization
-            })
+            try:
+                # SAFE: Use getattr with defaults to avoid missing attribute errors
+                doctor_data = {
+                    'id': getattr(doctor, 'id', ''),
+                    'doctor_id': getattr(doctor, 'doctor_id', ''),
+                    'name': getattr(doctor, 'name', ''),
+                    'title': getattr(doctor, 'title', '') or '',
+                    'description': getattr(doctor, 'description', '') or '',
+                    'hospital': getattr(doctor, 'hospital', '') or '',
+                    'image': getattr(doctor, 'image', '') or 'https://via.placeholder.com/140x140/4f6df5/ffffff?text=DR',
+                    'slug': getattr(doctor, 'slug', '') or '',
+                    'specialization': getattr(doctor, 'specialization', '') or '',
+                    'experience': getattr(doctor, 'experience', 0) or 0
+                }
+                
+                # Truncate description for display
+                if doctor_data['description'] and len(doctor_data['description']) > 150:
+                    doctor_data['description'] = doctor_data['description'][:150] + '...'
+                    
+                doctors_data.append(doctor_data)
+            except Exception as e:
+                print(f"Error processing doctor {getattr(doctor, 'doctor_id', 'unknown')}: {str(e)}")
+                continue
         
         return JsonResponse({
             'success': True,
@@ -4756,10 +4825,20 @@ def doctor_search_api(request):
         })
         
     except Exception as e:
+        # Log the FULL error with traceback
+        import traceback
+        print("="*50)
+        print("ERROR in doctor_search_api:")
+        traceback.print_exc()
+        print("="*50)
+        
+        # Return a valid response even on error - don't break the frontend
         return JsonResponse({
             'success': False,
-            'error': str(e)
-        }, status=500)
+            'error': str(e),
+            'doctors': [],  # Empty array so frontend doesn't break
+            'count': 0
+        })
 
 def doctor_list_api(request):
     """API endpoint for paginated doctor list"""
@@ -5179,6 +5258,64 @@ def doctor_admin(request):
 
 def doctor_view(request):
     return render(request, 'user-side/doctor/Page1/doctor-view.html')
+
+@cors_headers
+def get_doctor_stats(request):
+    """Simple endpoint to get doctor statistics"""
+    try:
+        total = Doctor.objects.count()
+        active = Doctor.objects.filter(is_active=True).count()
+        featured = Doctor.objects.filter(is_featured=True).count()
+        
+        # New this month
+        from django.utils import timezone
+        now = timezone.now()
+        new_this_month = Doctor.objects.filter(
+            created_at__year=now.year,
+            created_at__month=now.month
+        ).count()
+        
+        return JsonResponse({
+            'success': True,
+            'total_doctors': total,
+            'active_doctors': active,
+            'featured_doctors': featured,
+            'new_this_month': new_this_month
+        })
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'error': str(e)
+        }, status=500)
+
+@cors_headers
+def get_hospital_stats(request):
+    """Simple endpoint to get hospital statistics"""
+    try:
+        total = Hospital.objects.count()
+        published = Hospital.objects.filter(status='published').count()
+        draft = Hospital.objects.filter(status='draft').count()
+        
+        # New this month
+        from django.utils import timezone
+        now = timezone.now()
+        new_this_month = Hospital.objects.filter(
+            created_at__year=now.year,
+            created_at__month=now.month
+        ).count()
+        
+        return JsonResponse({
+            'success': True,
+            'total_hospitals': total,
+            'published_hospitals': published,
+            'draft_hospitals': draft,
+            'new_this_month': new_this_month
+        })
+    except Exception as e:
+        return JsonResponse({
+            'success': False,
+            'error': str(e)
+        }, status=500)
 
 def help_n_support(request):
     return render(request, 'admin-side/help-n-support.html')

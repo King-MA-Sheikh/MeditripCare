@@ -3,215 +3,168 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AboutUs | IndiaMedTrip</title>
+  <title>AboutUs | MeditripCare</title>
   {% load static %}
   <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.png' %}" class="favicon-logo" style="border-radius: 50%;">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- AOS CSS -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  <!-- Custom CSS -->
   <link rel="stylesheet" href="{% static 'user-side/about.css' %}">
 </head>
 <body>
     {% include 'user-side/header.html' %}
 
-  <!-- SERVICES HERO SECTION -->
-  <section class="services-hero">
-    <div class="services-center">
-
-      <h1>About us</h1>
-
-      <div class="breadcrumb">
-        <a href="#">Home</a>
-        <span class="arrow">»</span>
-        <span class="active">about us</span>
-      </div>
-       </div>
-</section>
-
-   <section class="about-trust">
-  <div class="wrapper">
-
-    <!-- LEFT CONTENT -->
-    <div class="left">
-      <h1>
-        Global Healthcare<br>
-        Access, Built on<br>
-        Trust
-      </h1>
-
-      <div class="images">
-        <div class="img img-small">
-          <img src="https://via.placeholder.com/410x430" alt="">
+    <!-- SERVICES HERO SECTION -->
+    <section class="services-hero">
+        <div class="services-center">
+            <h1>About us</h1>
+            <div class="breadcrumb">
+                <a href="#">Home</a>
+                <span class="arrow">»</span>
+                <span class="active">about us</span>
+            </div>
         </div>
+    </section>
 
-        <div class="img img-big">
-          <img src="https://via.placeholder.com/410x431" alt="">
+    <!-- ABOUT TRUST SECTION -->
+    <section class="about-trust">
+        <div class="wrapper">
+            <!-- LEFT CONTENT -->
+            <div class="left">
+                <h1>Global Healthcare<br>Access, Built on<br>Trust</h1>
+                <div class="images">
+                  <div class="img img-small">
+                      <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=410&h=430&fit=crop" alt="Medical professional">
+                  </div>
+              </div>
+            </div>
+
+            <!-- RIGHT CONTENT -->
+            <div class="right">
+                <p class="desc">Every patient journey is managed through a structured, transparent, and medically informed process. Our care coordinators and multilingual interpreters ensure precise communication between patients, doctors, and hospitals, eliminating language and cultural barriers.</p>
+                <ul class="points">
+                    <li>Integrity and transparency at every step</li>
+                    <li>Clinical expertise and case review</li>
+                    <li>Empathy and cultural sensitivity</li>
+                    <li>Accountability for outcomes</li>
+                </ul>
+                <div class="stats">
+                    <div class="stat purple">
+                        <h2>10+</h2>
+                        <span>Years of Global<br>Healthcare Experience</span>
+                    </div>
+                    <div class="stat peach">
+                        <h2>20K+</h2>
+                        <span>Patients Supported<br>Worldwide</span>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
+    </section>
 
-    <!-- RIGHT CONTENT -->
-    <div class="right">
-      <p class="desc">
-        Every patient journey is managed through a structured, transparent,
-        and medically informed process. Our care coordinators and multilingual
-        interpreters ensure precise communication between patients, doctors,
-        and hospitals, eliminating language and cultural barriers.
-      </p>
+    <!-- STRENGTHS SECTION -->
+    <section class="strengths">
+        <div class="container">
+            <!-- LEFT -->
+            <div class="left">
+                <span class="tag">● Our Strengths</span>
+                <h2>How We Deliver<br>Coordinated Care</h2>
+                <div class="image-box">
+                    <img src="https://via.placeholder.com/630x297" alt="">
+                </div>
 
-      <ul class="points">
-        <li>Integrity and transparency at every step</li>
-        <li>Clinical expertise and case review</li>
-        <li>Empathy and cultural sensitivity</li>
-        <li>Accountability for outcomes</li>
-      </ul>
+                <div class="strengths-image-bottom">
+                  <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?w=630&h=350&fit=crop" alt="Healthcare coordination team">
+              </div>
+            </div>
 
-      <div class="stats">
-        <div class="stat purple">
-          <h2>10+</h2>
-          <span>Years of Global<br>Healthcare Experience</span>
+            <!-- RIGHT -->
+            <div class="right">
+                <div class="item">
+                    <div class="circle">10+ yrs</div>
+                    <div class="text">
+                        <h4>Clinical Insight</h4>
+                        <p>Experienced team assesses cases and matches the right hospital and specialist.</p>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="circle">20K+</div>
+                    <div class="text">
+                        <h4>Patient Journeys</h4>
+                        <p>Successful international treatments supported end-to-end.</p>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="circle">Multilingual</div>
+                    <div class="text">
+                        <h4>Care Coordination</h4>
+                        <p>Professional interpreters ensure accurate, confident medical communication.</p>
+                    </div>
+                </div>
+                <div class="item">
+                    <div class="circle">Verified</div>
+                    <div class="text">
+                        <h4>hospital Network</h4>
+                        <p>Partners chosen for outcomes, ethics, and advanced infrastructure.</p>
+                    </div>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="stat peach">
-          <h2>20K+</h2>
-          <span>Patients Supported<br>Worldwide</span>
+    <!-- WHY CHOOSE SECTION -->
+    <section class="why-choose">
+        <div class="container">
+            <!-- LEFT -->
+            <div class="left">
+                <span class="tag">● Why Choose MeditripCare.com</span>
+                <h2>Trusted Guidance for Care<br>Abroad</h2>
+                <div class="cards">
+                    <div class="card">
+                        <div class="icon">+</div>
+                        <h4>Integrity</h4>
+                        <p>Ethical guidance and transparent processes at every stage.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">👨‍⚕️</div>
+                        <h4>Expertise</h4>
+                        <p>Deep understanding of diseases, hospitals, and treatment pathways.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">A⇄文</div>
+                        <h4>Empathy</h4>
+                        <p>Patient-centered care with respect and cultural sensitivity.</p>
+                    </div>
+                    <div class="card">
+                        <div class="icon">★</div>
+                        <h4>Accountability</h4>
+                        <p>Measurable outcomes and long-term patient trust.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="right">
+                <ul class="points">
+                    <li>Over 20,000 international patient journeys successfully supported</li>
+                    <li>10+ years of specialized experience in global healthcare facilitation</li>
+                    <li>Partnerships with internationally accredited, world-class hospitals</li>
+                    <li>Multilingual care coordination and professional interpretation</li>
+                    <li>Transparent processes and ethical decision-making</li>
+                    <li>Continuous support from consultation to recovery</li>
+                </ul>
+                <div class="image-box">
+                    <img src="https://via.placeholder.com/550x321" alt="">
+                </div>
+            </div>
         </div>
-      </div>
-    </div>
+    </section>
 
-  </div>
-</section>
-
-
-<section class="strengths">
-  <div class="container">
-
-    <!-- LEFT -->
-    <div class="left">
-      <span class="tag">● Our Strengths</span>
-
-      <h2>
-        How We Deliver<br>
-        Coordinated Care
-      </h2>
-
-      <div class="image-box">
-        <img src="https://via.placeholder.com/630x297" alt="">
-      </div>
-    </div>
-
-    <!-- RIGHT -->
-    <div class="right">
-
-      <div class="item">
-        <div class="circle">10+ yrs</div>
-        <div class="text">
-          <h4>Clinical Insight</h4>
-          <p>
-            Experienced team assesses cases and matches the
-            right hospital and specialist.
-          </p>
-        </div>
-      </div>
-
-      <div class="item">
-        <div class="circle">20K+</div>
-        <div class="text">
-          <h4>Patient Journeys</h4>
-          <p>
-            Successful international treatments supported
-            end-to-end.
-          </p>
-        </div>
-      </div>
-
-      <div class="item">
-        <div class="circle">Multilingual</div>
-        <div class="text">
-          <h4>Care Coordination</h4>
-          <p>
-            Professional interpreters ensure accurate,
-            confident medical communication.
-          </p>
-        </div>
-      </div>
-
-
-      <div class="item">
-        <div class="circle">Verified</div>
-        <div class="text">
-          <h4>hospital Network</h4>
-          <p>
-            Partners chosen for outcomes, ethics, and advanced infrastructure.
-          </p>
-        </div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-<section class="why-choose">
-  <div class="container">
-
-    <!-- LEFT -->
-    <div class="left">
-
-      <span class="tag">● Why Choose IndiaMedTrip.com</span>
-
-      <h2>
-        Trusted Guidance for Care<br>
-        Abroad
-      </h2>
-
-      <div class="cards">
-        <div class="card">
-          <div class="icon">+</div>
-          <h4>Integrity</h4>
-          <p>Ethical guidance and transparent processes at every stage.</p>
-        </div>
-
-        <div class="card">
-          <div class="icon">👨‍⚕️</div>
-          <h4>Expertise</h4>
-          <p>Deep understanding of diseases, hospitals, and treatment pathways.</p>
-        </div>
-
-        <div class="card">
-          <div class="icon">A⇄文</div>
-          <h4>Empathy</h4>
-          <p>Patient-centered care with respect and cultural sensitivity.</p>
-        </div>
-
-        <div class="card">
-          <div class="icon">★</div>
-          <h4>Accountability</h4>
-          <p>Measurable outcomes and long-term patient trust.</p>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- RIGHT -->
-    <div class="right">
-
-      <ul class="points">
-        <li>Over 20,000 international patient journeys successfully supported</li>
-        <li>10+ years of specialized experience in global healthcare facilitation</li>
-        <li>Partnerships with internationally accredited, world-class hospitals</li>
-        <li>Multilingual care coordination and professional interpretation</li>
-        <li>Transparent processes and ethical decision-making</li>
-        <li>Continuous support from consultation to recovery</li>
-      </ul>
-
-      <div class="image-box">
-        <img src="https://via.placeholder.com/550x321" alt="">
-      </div>
-
-    </div>
-
-  </div>
-</section>
-
-
-<section class="team-section">
+    <!-- TEAM SECTION -->
+    <section class="team-section">
         <div class="container">
             <div class="header-content" data-aos="fade-up">
                 <span class="team-badge">● Our Team</span>
@@ -219,149 +172,161 @@
             </div>
 
             <div class="team-grid">
+                <!-- Team Card 1 -->
                 <div class="team-card" data-aos="fade-up" data-aos-delay="100">
                     <div class="img-box">
                         <img src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=480&fit=crop" alt="Dr. Alison Banson">
+                        <span class="img-dimension">300X360</span>
                     </div>
                     <div class="info">
                         <h3>Dr. Alison Banson</h3>
                         <p>Cardiologist</p>
                         <div class="social-links">
-                            <a href="#" aria-label="facebook profile"><i class="fab fa-facebook-f"></i></a>
-                            <a href="#" aria-label="facebook profile"><i class="fab fa-linkedin-in"></i></a>
-                            
+                            <a href="#" aria-label="facebook"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" aria-label="linkedin"><i class="fab fa-linkedin-in"></i></a>
                         </div>
                     </div>
                 </div>
 
+                <!-- Team Card 2 -->
                 <div class="team-card" data-aos="fade-up" data-aos-delay="200">
                     <div class="img-box">
-                        <img src="https://images.unsplash.com/photo-1559839734-2b71f1536783?w=400&h=480&fit=crop" alt="Dr. Emily Carter">
+                        <img src="data:image/jpeg;base64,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" alt="Dr. Emily Carter">
+                        <span class="img-dimension">300X360</span>
                     </div>
                     <div class="info">
                         <h3>Dr. Emily Carter</h3>
                         <p>Gynecologist</p>
                         <div class="social-links">
-                            <a href="#" aria-label="facebook profile"><i class="fab fa-facebook-f"></i></a>
-                            <a href="#" aria-label="facebook profile"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" aria-label="facebook"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" aria-label="linkedin"><i class="fab fa-linkedin-in"></i></a>
                         </div>
                     </div>
                 </div>
 
+                <!-- Team Card 3 -->
                 <div class="team-card" data-aos="fade-up" data-aos-delay="300">
                     <div class="img-box">
                         <img src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=400&h=480&fit=crop" alt="Christopher Case">
+                        <span class="img-dimension">300X360</span>
                     </div>
                     <div class="info">
                         <h3>Christopher Case</h3>
                         <p>Orthopedist</p>
                         <div class="social-links">
-                            <a href="#" aria-label="facebook profile"><i class="fab fa-facebook-f"></i></a>
-                            <a href="#" aria-label="facebook profile"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" aria-label="facebook"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" aria-label="linkedin"><i class="fab fa-linkedin-in"></i></a>
                         </div>
                     </div>
                 </div>
 
+                <!-- Team Card 4 -->
                 <div class="team-card" data-aos="fade-up" data-aos-delay="400">
                     <div class="img-box">
                         <img src="https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=400&h=480&fit=crop" alt="Dr. Sarah Mitchell">
+                        <span class="img-dimension">300X360</span>
                     </div>
                     <div class="info">
                         <h3>Dr. Sarah Mitchell</h3>
                         <p>Dentist Specialist</p>
                         <div class="social-links">
-                            <a href="#" aria-label="facebook profile"><i class="fab fa-facebook-f"></i></a>
-                            <a href="#" aria-label="facebook profile"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#" aria-label="facebook"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" aria-label="linkedin"><i class="fab fa-linkedin-in"></i></a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- <button class="scroll-to-top" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-          aria-label="scroll-to-top"
-            <i class="fas fa-chevron-up"></i>
-        </button> -->
     </section>
 
-
-
-<section class="purpose-section">
-    <div class="container">
-        <div class="purpose-wrapper">
-            
-            <div class="left-column">
-                <div class="main-image">
-                    <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=600&h=600&fit=crop" alt="Healthcare Purpose">
+    <!-- NEW FAQ SECTION (Fully Functional Accordion) -->
+    <section class="faq-vision-section">
+        <div class="container">
+            <div class="faq-wrapper">
+                <!-- LEFT COLUMN - Image & Emergency Box -->
+                <div class="faq-left">
+                    <div class="faq-image-box" data-aos="fade-up" data-aos-duration="1000">
+                        <img src="https://images.unsplash.com/photo-1516549655169-df83a0774514?w=520&h=516&fit=crop" alt="Healthcare Vision">
+                        <div class="image-dimension">520X516</div>
+                    </div>
+                    
+                    <div class="emergency-info-box" data-aos="fade-up" data-aos-duration="1200">
+                        <div class="emergency-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div class="emergency-details">
+                            <span>Emergency Call</span>
+                            <h4><a href="tel:+91-8860443364">+91-8860443364</a></h4>
+                        </div>
+                    </div>
                 </div>
                 
-                <div class="emergency-box">
-                    <div class="phone-icon">
-                        <i class="fas fa-phone-alt"></i>
+                <!-- RIGHT COLUMN - Vision & Mission Content -->
+                <div class="faq-right">
+                    <div class="section-header" data-aos="fade-up" data-aos-duration="1000">
+                        <span class="section-badge">Vision & Mission</span>
+                        <h2>Our Purpose in Global Healthcare</h2>
+                        <p class="section-description">We are committed to safe, transparent, and patient-focused care across borders.</p>
                     </div>
-                    <div class="emergency-text">
-                        <span>Emergency Call</span>
-                        <p>+91-72-045-38625</p>
+                    
+                    <div class="faq-accordion" id="visionAccordion">
+                        <!-- FAQ Item 1 (Active) -->
+                        <div class="faq-item active" data-aos="fade-up" data-aos-duration="1000">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                <h3>What is MeditripCare.com's vision?</h3>
+                                <span class="faq-icon"><i class="fas fa-chevron-up"></i></span>
+                            </div>
+                            <div class="faq-answer" style="display: block;">
+                                <p>To shape the future of global healthcare access by enabling patients everywhere to receive the right treatment, at the right place, with complete trust and confidence.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- FAQ Item 2 -->
+                        <div class="faq-item" data-aos="fade-up" data-aos-duration="1200">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                <h3>What is the mission?</h3>
+                                <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>To empower international patients through a trusted global network of hospitals and specialists, delivering coordinated care, transparent processes, and end-to-end support that ensures safety, comfort, and successful medical outcomes.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- FAQ Item 3 -->
+                        <div class="faq-item" data-aos="fade-up" data-aos-duration="1400">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                <h3>How do we support patients?</h3>
+                                <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>From medical opinion and hospital selection to travel assistance and post-treatment follow-up, we provide comprehensive, end-to-end care coordination.</p>
+                            </div>
+                        </div>
+                        
+                        <!-- FAQ Item 4 -->
+                        <div class="faq-item" data-aos="fade-up" data-aos-duration="1600">
+                            <div class="faq-question" onclick="toggleFaq(this)">
+                                <h3>How are partner hospitals selected?</h3>
+                                <span class="faq-icon"><i class="fas fa-chevron-down"></i></span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Hospitals are chosen based on clinical outcomes, ethical practices, international accreditations, and advanced infrastructure.</p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-
-            <div class="right-column">
-                <div class="badge">● Vision & Mission</div>
-                <h2>Our Purpose in Global Healthcare</h2>
-                <p class="description">We are committed to safe, transparent, and patient-focused care across borders.</p>
-
-                <div class="accordion">
-                    <div class="accordion-item">
-                        <button class="accordion-header">
-                            What is IndiaMedTrip.com's vision?
-                            <i class="fas fa-chevron-up"></i>
-                        </button>
-                    </div>
-
-                    <div class="accordion-item">
-                        <button class="accordion-header">
-                            What is the mission?
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                    </div>
-
-                    <div class="accordion-item">
-                        <button class="accordion-header">
-                            How do we support patients?
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                    </div>
-
-                    <div class="accordion-item">
-                        <button class="accordion-header">
-                            How are partner hospitals selected?
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-
         </div>
-    </div>
+    </section>
 
-    <div class="floating-btn">
-        <i class="fas fa-chevron-up"></i>
-    </div>
-</section>
-
-
-<section class="testimonial-section">
+    <!-- TESTIMONIAL SECTION -->
+    <section class="testimonial-section">
         <div class="container">
             <div class="section-wrapper">
-                
                 <div class="content-side">
                     <span class="badge">● Patient Stories</span>
                     <h2 class="main-heading">Real Experiences, Trusted Outcomes</h2>
-                    <p class="sub-text">
-                        Discover how our coordinated care and global partnerships help patients navigate treatment abroad with confidence.
-                    </p>
-
+                    <p class="sub-text">Discover how our coordinated care and global partnerships help patients navigate treatment abroad with confidence.</p>
                     <div class="testimonial-card">
                         <div class="stars">
                             <i class="fas fa-star"></i>
@@ -370,7 +335,7 @@
                             <i class="fas fa-star"></i>
                             <i class="fas fa-star"></i>
                         </div>
-                        <p class="quote">"This is very good hospital and service of indiamedtrip is fabulous"</p>
+                        <p class="quote">"This is very good hospital and service of MeditripCare is fabulous"</p>
                         <div class="divider"></div>
                         <div class="patient-profile">
                             <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" alt="Anuj Shukla" class="patient-img">
@@ -381,25 +346,25 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="image-side">
                     <div class="image-box">
                         <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=600&h=700&fit=crop" alt="Medical Experience">
                     </div>
                 </div>
-
             </div>
         </div>
-
     </section>
-
 
     {% include 'user-side/footer.html' %}
 
-  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- Bootstrap JS for collapse (required for accordion) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'user-side/about.js' %}"></script>
     <script>
         AOS.init({ duration: 800, once: true });
     </script>
-    <script src="{% static 'user-side/about.js' %}"></script>
 </body>
 </html>
