@@ -236,7 +236,9 @@
 
       <!-- FEATURE 2 -->
       <div class="feature">
-        <div class="icon pink"></div>
+        <div class="icon pink">
+          🏥
+        </div>
         <div>
           <h4>Global Care Coordination</h4>
           <p>End-to-end support across travel, treatment, and recovery.</p>
@@ -246,11 +248,11 @@
       <!-- BOTTOM -->
       <div class="about-bottom">
 
-        <a href="#" class="about-btn">About Us</a>
+        <a href="{% url 'about' %}" class="about-btn">About Us</a>
 
         <div class="author">
-          <img src="assets/images/author.png" alt="author">
-          <div>
+          <img src="{% static 'images/mohd ikrar.jpeg' %}" alt="author">
+        <div>
             <strong>Meditrip care Director</strong>
             <span>Leadership Team</span>
           </div>
@@ -395,9 +397,11 @@
         <button class="btn-appointment"><a href="{% url 'contact' %}" style="text-decoration: none; color: white;">Appointment</a></button>
 
         <div class="author">
-          <div class="author-img">60X60</div>
+          <div class="author-img">
+            <img src="{% static 'images/mohd ikrar.jpeg' %}" alt="author">
+          </div>
           <div>
-            <strong>Anjelina Watson</strong>
+            <strong>Mohd Ikrar</strong>
             <p>Managing Director</p>
           </div>
         </div>

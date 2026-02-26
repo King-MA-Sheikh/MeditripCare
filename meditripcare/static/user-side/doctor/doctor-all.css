@@ -965,6 +965,7 @@
   }
   
   .search-wrapper i {
+    margin-top: -35px;
     font-size: 16px;
     left: 20px;
   }

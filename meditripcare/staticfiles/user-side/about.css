@@ -1,0 +1,1172 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    --primary-color: #003249;
+    --secondary-color: #0077b6;
+    --accent-color: #2196F3;
+    --text-color: #333;
+    --light-text: #666;
+    --white: #ffffff;
+    --gray-bg: #f5f7fa;
+    --border-color: #e0e0e0;
+    --hover-color: #0056b3;
+    --dropdown-bg: #ffffff;
+    --dropdown-text: #000000;
+    --dropdown-hover: #f5f5f5;
+    --loading-bg: #f8f9fa;
+    --scroll-top-bg: #003249;
+    --scroll-top-hover: #005b8a;
+    --language-bg: #f8f9fa;
+    --language-border: #e0e0e0;
+    --language-hover: #f0f7ff;
+    --language-selected: #e6f2ff;
+    --success-color: #4CAF50;
+    --error-color: #f44336;
+    --warning-color: #ff9800;
+    --calendar-bg: #ffffff;
+    --calendar-header: #1a73e8;
+    --calendar-today: #1a73e8;
+    --calendar-selected: #1a73e8;
+    --calendar-hover: #f5f5f5;
+    --calendar-disabled: #f0f0f0;
+    --timeslot-bg: #f8f9fa;
+    --timeslot-selected: #1a73e8;
+    --timeslot-hover: #e8f0fe;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: #ffffff;
+}
+
+body {
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* Container fixes */
+.container, 
+.wrapper,
+.services-center,
+.faq-vision-section .container,
+.testimonial-section .container,
+.team-section .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+/* ================= SERVICES HERO ================= */
+.services-hero {
+    min-height: 80vh;
+    height: auto;
+    width: 100%;
+    background: #f4fbf9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 60px 20px;
+}
+
+.services-hero::before,
+.services-hero::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.services-hero::before {
+    width: 400px;
+    height: 400px;
+    left: -150px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.services-hero::after {
+    width: 450px;
+    height: 450px;
+    right: -180px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.services-center {
+    text-align: center;
+    position: relative;
+    z-index: 5;
+    padding: 0;
+}
+
+.services-center h1 {
+    font-size: 48px;
+    font-weight: 700;
+    color: #0b0b0b;
+    margin-bottom: 18px;
+}
+
+/* ================= BREADCRUMB ================= */
+.breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: #ffffff;
+    border-radius: 30px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    font-size: 15px;
+}
+
+.breadcrumb a {
+    text-decoration: none;
+    color: #000;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.breadcrumb a:hover {
+    color: #5b78ff;
+}
+
+.breadcrumb .arrow {
+    color: #5b78ff;
+    font-weight: 600;
+}
+
+.breadcrumb .active {
+    color: #5b78ff;
+    font-weight: 600;
+}
+
+/* ================= ABOUT TRUST SECTION ================= */
+.about-trust {
+    background: #fff;
+    padding: 60px 20px;
+}
+
+.wrapper {
+    display: flex;
+    gap: 50px;
+    align-items: flex-start;
+}
+
+/* LEFT */
+.about-trust .left {
+    flex: 1;
+}
+
+.about-trust .left h1 {
+    font-size: 42px;
+    line-height: 1.2;
+    margin-bottom: 30px;
+}
+
+.images {
+    position: relative;
+    width: 100%;
+    min-height: 400px;
+}
+
+.img {
+    background: #cfcfcf;
+    border-radius: 18px;
+    overflow: hidden;
+    transition: transform .3s ease;
+}
+
+.img img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.img-small {
+    width: 65%;
+    position: relative;
+    z-index: 1;
+}
+
+.img-big {
+    width: 70%;
+    position: absolute;
+    top: -40px;
+    left: 180px;
+    z-index: 2;
+}
+
+.img:hover {
+    transform: scale(1.03);
+}
+
+/* RIGHT */
+.about-trust .right {
+    flex: 1;
+}
+
+.desc {
+    color: #444;
+    line-height: 1.7;
+    margin-bottom: 25px;
+    font-size: 16px;
+}
+
+.points {
+    list-style: none;
+    margin-bottom: 30px;
+}
+
+.points li {
+    font-weight: 500;
+    margin-bottom: 12px;
+    padding-left: 28px;
+    position: relative;
+}
+
+.points li::before {
+    content: "✔";
+    position: absolute;
+    left: 0;
+    color: #4f6cf7;
+    font-weight: 600;
+}
+
+/* STATS */
+.stats {
+    display: flex;
+    gap: 20px;
+}
+
+.stat {
+    flex: 1;
+    padding: 25px;
+    border-radius: 18px;
+    transition: transform .3s ease;
+}
+
+.stat h2 {
+    font-size: 38px;
+    margin-bottom: 8px;
+}
+
+.stat span {
+    line-height: 1.4;
+    font-size: 15px;
+}
+
+.purple {
+    background: #eae5ff;
+}
+
+.peach {
+    background: #ffd6cf;
+}
+
+.stat:hover {
+    transform: translateY(-5px);
+}
+
+/* ================= STRENGTHS SECTION ================= */
+.strengths {
+    background: #eef9f6;
+    padding: 60px 20px;
+}
+
+.strengths .container {
+    display: flex;
+    gap: 50px;
+    align-items: flex-start;
+}
+
+/* LEFT */
+.strengths .left {
+    flex: 1;
+}
+
+.tag {
+    display: inline-block;
+    padding: 6px 16px;
+    border-radius: 30px;
+    border: 1px solid #d9e7e2;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+.strengths .left h2 {
+    font-size: 40px;
+    line-height: 1.2;
+    margin-bottom: 30px;
+}
+
+.image-box {
+    border-radius: 18px;
+    overflow: hidden;
+    background: #ccc;
+}
+
+.image-box img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+/* ADDITIONAL IMAGE FOR "How We Deliver Coordinated Care" */
+.strengths-image-bottom {
+    margin-top: 30px;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.strengths-image-bottom img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform 0.5s ease;
+}
+
+.strengths-image-bottom:hover img {
+    transform: scale(1.02);
+}
+
+/* RIGHT */
+.strengths .right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.item {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.circle {
+    min-width: 100px;
+    height: 100px;
+    background: #546cd9;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 20px;
+    text-align: center;
+    transition: transform .3s ease;
+}
+
+.item:hover .circle {
+    transform: scale(1.05);
+}
+
+.text h4 {
+    font-size: 20px;
+    margin-bottom: 6px;
+}
+
+.text p {
+    color: #444;
+    line-height: 1.5;
+    font-size: 15px;
+}
+
+/* ================= WHY CHOOSE SECTION ================= */
+.why-choose {
+    background: #fff;
+    padding: 60px 20px;
+}
+
+.why-choose .container {
+    display: flex;
+    gap: 50px;
+    align-items: flex-start;
+}
+
+/* LEFT */
+.why-choose .left {
+    flex: 1.2;
+}
+
+.why-choose .tag {
+    border: 1px solid #ddd;
+    margin-bottom: 15px;
+}
+
+.why-choose .left h2 {
+    font-size: 40px;
+    line-height: 1.2;
+    margin-bottom: 35px;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.card {
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    padding: 24px;
+    transition: all .3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, .05);
+}
+
+.icon {
+    width: 44px;
+    height: 44px;
+    background: #546cd9;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.card h4 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.card p {
+    color: #444;
+    line-height: 1.5;
+    font-size: 14px;
+}
+
+/* RIGHT */
+.why-choose .right {
+    flex: 0.8;
+}
+
+.why-choose .points {
+    margin-bottom: 30px;
+}
+
+.why-choose .points li {
+    font-weight: 500;
+    margin-bottom: 12px;
+    padding-left: 28px;
+    font-size: 15px;
+}
+
+.why-choose .points li::before {
+    color: #546cd9;
+}
+
+.why-choose .image-box {
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+/* ================= TEAM SECTION (EXACT MATCH TO IMAGE) ================= */
+.team-section {
+    padding: 80px 20px;
+    background: #ffffff;
+    position: relative;
+}
+
+.team-section .container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header-content {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.header-content h1 {
+    font-size: 42px;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.2;
+    margin: 10px 0 20px 0;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.team-badge {
+    display: inline-block;
+    color: #4154f0;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 25px;
+}
+
+.team-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.img-box {
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+    position: relative;
+    border-radius: 12px 12px 0 0;
+}
+
+.img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* Image dimension label (300X360) - EXACTLY AS SHOWN IN IMAGE */
+.img-dimension {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background-color: rgba(0, 0, 0, 0.75);
+    color: white;
+    padding: 5px 15px;
+    border-radius: 30px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.info {
+    padding: 20px 15px 15px;
+    text-align: center;
+}
+
+.info h3 {
+    font-size: 20px;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 5px;
+}
+
+.info p {
+    color: #666;
+    font-size: 15px;
+    margin-bottom: 15px;
+}
+
+.social-links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+.social-links a {
+    color: #888;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f0f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.social-links a:hover {
+    background: #4154f0;
+    color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+    .team-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-content h1 {
+        font-size: 32px;
+    }
+    
+    .img-box {
+        height: 280px;
+    }
+}
+
+@media (max-width: 576px) {
+    .team-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+    
+    .img-box {
+        height: 320px;
+    }
+    
+    .header-content h1 {
+        font-size: 28px;
+    }
+}
+
+/* ================= FAQ VISION SECTION ================= */
+.faq-vision-section {
+    padding: 60px 20px;
+    background-color: #ffffff;
+}
+
+.faq-wrapper {
+    display: flex;
+    gap: 50px;
+    align-items: flex-start;
+}
+
+/* LEFT COLUMN */
+.faq-left {
+    flex: 1;
+}
+
+.faq-image-box {
+    position: relative;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    background-color: #f0f0f0;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+.faq-image-box img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.image-dimension {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.emergency-info-box {
+    background-color: #4154f0;
+    color: white;
+    padding: 20px 25px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 20px;
+    box-shadow: 0 8px 20px rgba(65, 84, 240, 0.25);
+    transition: transform 0.3s ease;
+}
+
+.emergency-info-box:hover {
+    transform: translateY(-3px);
+}
+
+.emergency-icon {
+    background-color: white;
+    color: #4154f0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.emergency-details span {
+    font-size: 13px;
+    opacity: 0.9;
+    display: block;
+    margin-bottom: 3px;
+}
+
+.emergency-details h4 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.emergency-details h4 a {
+    color: white;
+    text-decoration: none;
+}
+
+/* RIGHT COLUMN */
+.faq-right {
+    flex: 1;
+}
+
+.section-header {
+    margin-bottom: 30px;
+}
+
+.section-badge {
+    display: inline-block;
+    border: 1px solid #e0e0e0;
+    padding: 6px 18px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 15px;
+    background-color: #f9f9f9;
+}
+
+.section-header h2 {
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 12px;
+    color: #111;
+}
+
+.section-description {
+    font-size: 16px;
+    color: #666;
+    line-height: 1.5;
+    max-width: 90%;
+}
+
+/* FAQ Accordion */
+.faq-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.faq-item {
+    background-color: #ffffff;
+    border: 1px solid #eaeaea;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.faq-item:hover {
+    border-color: #4154f0;
+}
+
+.faq-item.active {
+    border-color: #4154f0;
+    box-shadow: 0 5px 20px rgba(65, 84, 240, 0.1);
+}
+
+.faq-question {
+    padding: 18px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    background-color: white;
+}
+
+.faq-question h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: #111;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.faq-icon {
+    color: #4154f0;
+    font-size: 14px;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.faq-answer {
+    padding: 0 22px 18px 22px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.faq-item.active .faq-answer {
+    display: block;
+}
+
+.faq-answer p {
+    color: #555;
+    line-height: 1.6;
+    font-size: 15px;
+    margin: 0;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ================= TESTIMONIAL SECTION ================= */
+.testimonial-section {
+    padding: 60px 20px;
+    background: #ffffff;
+}
+
+.section-wrapper {
+    display: flex;
+    gap: 50px;
+    align-items: center;
+}
+
+.content-side {
+    flex: 1;
+}
+
+.content-side .badge {
+    display: inline-block;
+    border: 1px solid #e0e0e0;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    color: #444;
+    margin-bottom: 20px;
+}
+
+.main-heading {
+    font-size: 40px;
+    font-weight: 700;
+    color: #111;
+    line-height: 1.1;
+    margin-bottom: 20px;
+}
+
+.sub-text {
+    font-size: 16px;
+    color: #666;
+    line-height: 1.5;
+    margin-bottom: 30px;
+    max-width: 450px;
+}
+
+.testimonial-card {
+    background-color: #f6fcfc;
+    padding: 35px;
+    border-radius: 12px;
+    border: 1px solid #f0f0f0;
+    transition: all 0.3s ease;
+}
+
+.testimonial-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+}
+
+.stars {
+    color: #5865f2;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.quote {
+    font-size: 18px;
+    font-weight: 600;
+    font-style: italic;
+    color: #111;
+    margin-bottom: 20px;
+    line-height: 1.4;
+}
+
+.divider {
+    height: 1px;
+    background-color: #e0e0e0;
+    margin-bottom: 20px;
+}
+
+.patient-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.patient-img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.patient-info h4 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111;
+    margin-bottom: 2px;
+}
+
+.patient-info span {
+    font-size: 13px;
+    color: #777;
+}
+
+.image-side {
+    flex: 1;
+}
+
+.testimonial-section .image-box {
+    width: 100%;
+    height: 500px;
+    border-radius: 15px;
+    overflow: hidden;
+    background-color: #d1d1d1;
+}
+
+.testimonial-section .image-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ================= ACTIVATE WINDOWS BANNER FIX ================= */
+.windows-activate-banner {
+    display: none; /* Hide any Windows activation banners */
+}
+
+/* ================= RESPONSIVE FIXES ================= */
+@media (max-width: 1024px) {
+    .team-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+    
+    .services-center h1 {
+        font-size: 42px;
+    }
+    
+    .header-content h1 {
+        font-size: 36px;
+    }
+}
+
+@media (max-width: 992px) {
+    .wrapper,
+    .strengths .container,
+    .why-choose .container,
+    .faq-wrapper,
+    .section-wrapper {
+        flex-direction: column;
+        gap: 40px;
+    }
+    
+    .about-trust .left h1 {
+        font-size: 36px;
+    }
+    
+    .stats {
+        gap: 15px;
+    }
+    
+    .stat {
+        padding: 20px;
+    }
+    
+    .stat h2 {
+        font-size: 32px;
+    }
+    
+    .strengths .left h2,
+    .why-choose .left h2,
+    .section-header h2,
+    .main-heading {
+        font-size: 32px;
+    }
+    
+    .faq-left,
+    .faq-right,
+    .content-side,
+    .image-side {
+        width: 100%;
+    }
+    
+    .testimonial-section .image-box {
+        height: 400px;
+    }
+    
+    .img-big {
+        left: 120px;
+    }
+    
+    .team-section {
+        padding: 60px 20px 80px;
+    }
+}
+
+@media (max-width: 768px) {
+    .services-hero {
+        min-height: 35vh;
+        padding: 40px 20px;
+    }
+    
+    .services-center h1 {
+        font-size: 34px;
+    }
+    
+    .breadcrumb {
+        font-size: 14px;
+        padding: 8px 16px;
+    }
+    
+    .about-trust .left h1 {
+        font-size: 32px;
+    }
+    
+    .images {
+        min-height: 300px;
+    }
+    
+    .img-small {
+        width: 70%;
+    }
+    
+    .img-big {
+        width: 75%;
+        left: 100px;
+        top: -30px;
+    }
+    
+    .header-content h1 {
+        font-size: 32px;
+    }
+    
+    .img-box {
+        height: 280px;
+    }
+}
+
+@media (max-width: 576px) {
+    .services-hero {
+        min-height: 30vh;
+    }
+    
+    .services-center h1 {
+        font-size: 28px;
+    }
+    
+    .stats {
+        flex-direction: column;
+        gap: 12px;
+    }
+    
+    .team-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+    
+    .img-box {
+        height: 300px;
+    }
+    
+    .cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .item {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .circle {
+        margin: 0 auto;
+    }
+    
+    .faq-question h3 {
+        font-size: 16px;
+        padding-right: 10px;
+    }
+    
+    .emergency-info-box {
+        flex-direction: column;
+        text-align: center;
+        padding: 18px;
+    }
+    
+    .testimonial-card {
+        padding: 25px;
+    }
+    
+    .main-heading {
+        font-size: 28px;
+    }
+    
+    .quote {
+        font-size: 16px;
+    }
+    
+    .img-big {
+        position: relative;
+        top: 0;
+        left: 0;
+        width: 100%;
+        margin-top: 15px;
+    }
+    
+    .images {
+        min-height: auto;
+    }
+    
+    .img-small {
+        width: 100%;
+    }
+    
+    .header-content h1 {
+        font-size: 28px;
+    }
+    
+    .team-section {
+        padding: 50px 20px 70px;
+    }
+}

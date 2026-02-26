@@ -9,10 +9,12 @@ let sortFilter = 'name_asc';
 let isGridView = true;
 let totalDoctors = 0;
 let totalPages = 0;
+let searchTimeout = null;
 
 // DOM Elements
 const doctorsGrid = document.getElementById('doctorsGrid');
 const searchInput = document.getElementById('searchInput');
+const searchForm = document.getElementById('searchForm');
 const specializationSelect = document.getElementById('specializationFilter');
 const hospitalSelect = document.getElementById('hospitalFilter');
 const sortSelect = document.getElementById('sortFilter');
@@ -22,6 +24,7 @@ const gridViewBtn = document.getElementById('gridViewBtn');
 const listViewBtn = document.getElementById('listViewBtn');
 const liveSearchResults = document.getElementById('liveSearchResults');
 const filterBadges = document.getElementById('filterBadges');
+const searchResultsInfo = document.getElementById('searchResultsInfo');
 
 // ============ INITIALIZATION ============
 document.addEventListener('DOMContentLoaded', function() {
@@ -46,41 +49,64 @@ document.addEventListener('DOMContentLoaded', function() {
 
 // ============ EVENT LISTENERS ============
 function initializeEventListeners() {
-    // Search input with debounce
+    // Search input with debounce for live search only (no page refresh)
     if (searchInput) {
-        searchInput.addEventListener('input', debounce(function() {
+        searchInput.addEventListener('input', function() {
             searchTerm = this.value.trim();
-            if (searchTerm.length >= 2 || searchTerm.length === 0) {
-                performFilteredSearch();
-            }
             
-            // Live search for suggestions
+            // Live search for suggestions only
             if (searchTerm.length >= 2) {
                 performLiveSearch(searchTerm);
             } else {
                 liveSearchResults.style.display = 'none';
             }
-        }, 500));
+            
+            // Clear previous timeout
+            if (searchTimeout) {
+                clearTimeout(searchTimeout);
+            }
+        });
         
-        // Focus on search input
-        searchInput.focus();
-        
-        // Handle Enter key
+        // Handle Enter key - refresh page with search
         searchInput.addEventListener('keypress', function(e) {
             if (e.key === 'Enter') {
                 e.preventDefault();
                 searchTerm = this.value.trim();
-                performFilteredSearch();
+                // Refresh page with search term
+                window.location.href = updateQueryStringParameter(window.location.href, 'search', searchTerm);
             }
+        });
+        
+        // Focus on search input
+        searchInput.focus();
+    }
+    
+    // Prevent form submission (page refresh) when typing
+    if (searchForm) {
+        searchForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            searchTerm = searchInput.value.trim();
+            // Only refresh if Enter was pressed (handled above) or search button clicked
+            // This prevents refresh on every keystroke
         });
     }
     
-    // Filter change events
+    // Search button click - refresh page
+    const searchButton = document.querySelector('.search-button');
+    if (searchButton) {
+        searchButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            searchTerm = searchInput.value.trim();
+            window.location.href = updateQueryStringParameter(window.location.href, 'search', searchTerm);
+        });
+    }
+    
+    // Filter change events - refresh page
     if (specializationSelect) {
         specializationSelect.addEventListener('change', function() {
             specializationFilter = this.value;
             updateFilterBadges();
-            performFilteredSearch();
+            refreshPageWithFilters();
         });
     }
     
@@ -88,7 +114,7 @@ function initializeEventListeners() {
         hospitalSelect.addEventListener('change', function() {
             hospitalFilter = this.value;
             updateFilterBadges();
-            performFilteredSearch();
+            refreshPageWithFilters();
         });
     }
     
@@ -96,7 +122,7 @@ function initializeEventListeners() {
         sortSelect.addEventListener('change', function() {
             sortFilter = this.value;
             updateFilterBadges();
-            performFilteredSearch();
+            refreshPageWithFilters();
         });
     }
     
@@ -110,7 +136,7 @@ function initializeEventListeners() {
         perPageSelect.addEventListener('change', function() {
             doctorsPerPage = parseInt(this.value);
             currentPage = 1;
-            performFilteredSearch();
+            refreshPageWithFilters();
         });
     }
     
@@ -229,7 +255,7 @@ window.removeFilter = function(filterType) {
     
     currentPage = 1;
     updateFilterBadges();
-    performFilteredSearch();
+    refreshPageWithFilters();
 };
 
 function clearAllFilters() {
@@ -245,11 +271,13 @@ function clearAllFilters() {
     if (sortSelect) sortSelect.value = 'name_asc';
     
     updateFilterBadges();
-    performFilteredSearch();
+    
+    // Redirect to clean URL (no filters)
+    window.location.href = window.location.pathname;
 }
 
 // ============ SEARCH FUNCTIONS ============
-function performFilteredSearch() {
+function refreshPageWithFilters() {
     // Build URL with all filters
     let url = window.location.pathname + '?';
     let params = [];
@@ -263,10 +291,7 @@ function performFilteredSearch() {
     
     url += params.join('&');
     
-    // Show loading state
-    showLoading(true);
-    
-    // Navigate to filtered URL
+    // Navigate to filtered URL (page refresh)
     window.location.href = url;
 }
 
@@ -401,6 +426,17 @@ function initializeDoctorCards() {
 }
 
 // ============ UTILITY FUNCTIONS ============
+function updateQueryStringParameter(uri, key, value) {
+    const re = new RegExp("([?&])" + key + "=.*?(&|$)", "i");
+    const separator = uri.indexOf('?') !== -1 ? "&" : "?";
+    
+    if (uri.match(re)) {
+        return uri.replace(re, '$1' + key + "=" + encodeURIComponent(value) + '$2');
+    } else {
+        return uri + separator + key + "=" + encodeURIComponent(value);
+    }
+}
+
 function debounce(func, wait) {
     let timeout;
     return function executedFunction(...args) {
@@ -459,3 +495,4 @@ window.sharePage = function() {
 // Make functions globally available
 window.clearAllFilters = clearAllFilters;
 window.setGridView = setGridView;
+window.refreshPageWithFilters = refreshPageWithFilters;
