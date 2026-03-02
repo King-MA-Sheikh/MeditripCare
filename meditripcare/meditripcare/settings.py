@@ -57,7 +57,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'meditripcare',
         'USER': 'postgres',
-        'PASSWORD': 'MASpro##900!',
+        'PASSWORD': 'Alkamah##900',
         'HOST': 'meditripcare.c5yg2gsesnme.us-east-2.rds.amazonaws.com',
         'PORT': '5432',
         'CONN_MAX_AGE': 60,
