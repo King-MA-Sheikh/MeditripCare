@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-)0h%6)+)%h#^_&b0o!vih@kkh!=-%9!&xn%cc)u^0_o5wy6s&u'
 DEBUG = True
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '*', '18.191.40.57']
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '*']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -23,6 +23,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -57,8 +58,8 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': 'meditripcare',
         'USER': 'postgres',
-        'PASSWORD': 'Alkamah##900',
-        'HOST': 'meditripcare.c5yg2gsesnme.us-east-2.rds.amazonaws.com',
+        'PASSWORD': '1234',
+        'HOST': 'localhost',
         'PORT': '5432',
         'CONN_MAX_AGE': 60,
         'OPTIONS': {
